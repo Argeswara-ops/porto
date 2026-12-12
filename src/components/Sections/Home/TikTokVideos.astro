@@ -1,0 +1,67 @@
+---
+// src/components/Sections/Home/TikTokVideos.astro — Official TikTok Creator Profile Embed
+// Automatically displays latest TikTok videos from @gustavogaming2 without needing an API key.
+import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
+import { PixelIcon } from "@components/svg/pixel-icons";
+import { PixelPanel } from "@components/ui/pixel-panel";
+import { Reveal } from "@components/ui/reveal";
+import { socialHref } from "@config/socialData.json";
+
+const tiktokUrl = socialHref("tiktok");
+---
+
+<Reveal as="section" aria-labelledby="tiktok-heading" class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="min-w-0 flex-1">
+      <SectionHeading id="tiktok-heading" title="Latest on TikTok" />
+    </div>
+    <a
+      href={tiktokUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="primary-focus text-primary hover:text-foreground inline-flex shrink-0 items-center gap-2 text-sm font-semibold transition-colors"
+    >
+      <PixelIcon name="tiktok" class="size-4" />
+      @gustavogaming2
+      <PixelIcon name="arrow-right" class="size-3.5" />
+    </a>
+  </div>
+
+  <PixelPanel class="overflow-hidden p-4 sm:p-6">
+    <div class="flex w-full justify-center" data-tiktok-embed-wrapper>
+      <blockquote
+        class="tiktok-embed"
+        cite="https://www.tiktok.com/@gustavogaming2"
+        data-unique-id="gustavogaming2"
+        data-embed-type="creator"
+        style="max-width: 780px; min-width: 288px; width: 100%; margin: 0;"
+      >
+        <section>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://www.tiktok.com/@gustavogaming2?refer=creator_embed"
+          >
+            @gustavogaming2
+          </a>
+        </section>
+      </blockquote>
+    </div>
+  </PixelPanel>
+</Reveal>
+
+<script>
+  function loadTikTokEmbed() {
+    if (!document.querySelector(".tiktok-embed")) return;
+    // Remove previous embed script on view-transition re-navigation so TikTok re-hydrates cleanly.
+    const existing = document.querySelector('script[src="https://www.tiktok.com/embed.js"]');
+    if (existing) existing.remove();
+    const s = document.createElement("script");
+    s.src = "https://www.tiktok.com/embed.js";
+    s.async = true;
+    document.body.appendChild(s);
+  }
+
+  loadTikTokEmbed();
+  document.addEventListener("astro:after-swap", loadTikTokEmbed);
+</script>

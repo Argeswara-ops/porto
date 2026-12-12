@@ -12,15 +12,15 @@ const portfolioData = {
     role: "Frontend, Mobile Dev & YouTuber",
     years: "02+",
     bio: [
-      "Halo, saya Argeswara Pradana Karamullah — mahasiswa Teknik Informatika Politeknik Negeri Jember (2024–2028) yang berfokus pada pengembangan Frontend Web, Mobile App (Flutter), dan Fullstack Web, sekaligus seorang YouTuber & Content Creator di channel ARGES YT (@ArgesYt), TikTok (@gustavogaming2), dan Instagram (@argeswara_).",
+      "Halo, saya Argeswara Pradana Karamullah — mahasiswa Teknik Informatika Politeknik Negeri Jember PSDKU 4 Sidoarjo (2024–2028) yang berfokus pada pengembangan Frontend Web, Mobile App (Flutter), dan Fullstack Web, sekaligus seorang YouTuber & Content Creator di channel ARGES YT (@ArgesYt), TikTok (@gustavogaming2), dan Instagram (@argeswara_).",
       "Di bidang rekayasa perangkat lunak, saya berpengalaman membangun produk nyata seperti aplikasi mobile Oryza Smart (oryza.id) di PT. Inovasi Utama Nusantara, platform frontend Kataloque (kataloque.com) di Piramida Teknologi Informasi, portal web INHAFI, hingga sistem web fullstack Auto Prima Sukses. Dua karya saya — Oryza Smart dan Aplikasi SISKA — telah tercatat resmi memiliki Hak Kekayaan Intelektual (HKI) di DJKI Kementerian Hukum RI.",
     ],
     shortBio:
-      "Frontend, Mobile (Flutter), Fullstack Web Developer dari Politeknik Negeri Jember, sekaligus YouTuber di channel ARGES YT (@ArgesYt), TikTok (@gustavogaming2), dan Instagram (@argeswara_). Pemegang 2 sertifikat HKI resmi DJKI.",
+      "Frontend, Mobile (Flutter), Fullstack Web Developer dari Politeknik Negeri Jember PSDKU 4 Sidoarjo, sekaligus YouTuber di channel ARGES YT (@ArgesYt), TikTok (@gustavogaming2), dan Instagram (@argeswara_). Pemegang 2 sertifikat HKI resmi DJKI.",
     meta: {
-      location: "Jember, Jawa Timur, Indonesia",
+      location: "Sidoarjo, Jawa Timur, Indonesia",
       role: "Web & Mobile Dev · YouTuber",
-      favorite: "Polije ('24–'28) · ARGES YT",
+      favorite: "Polije PSDKU 4 Sidoarjo · ARGES YT",
     },
     skills: [
       { label: "Frontend Web", pct: 95 },
@@ -30,8 +30,8 @@ const portfolioData = {
   },
 
   stats: {
-    home: ["Role: Web & Mobile", "HKI: 2 Registered", "Status: Available"],
-    profile: ["Edu: Polije '24-'28", "HKI: 02 DJKI", "Projects: 05+ Live", "Status: Open"],
+    home: ["Role: Web & Mobile", "HKI: 2 Registered", "Based in Sidoarjo"],
+    profile: ["Polije PSDKU 4 Sidoarjo", "HKI: 02 DJKI", "Projects: 05+ Live", "Status: Open"],
   },
 
   home: {
@@ -94,10 +94,10 @@ const portfolioData = {
 
   education: [
     {
-      institution: "Politeknik Negeri Jember",
+      institution: "Politeknik Negeri Jember — PSDKU 4 Sidoarjo",
       major: "Informatics Engineering (Teknik Informatika)",
       period: "2024 – 2028",
-      location: "Jember, Jawa Timur, Indonesia",
+      location: "Sidoarjo, Jawa Timur, Indonesia",
     },
   ],
 

@@ -5,7 +5,7 @@ const siteData = {
   name: "Argeswara",
   title: "Argeswara Pradana Karamullah — Developer & Content Creator",
   description:
-    "Portfolio Argeswara Pradana Karamullah — Frontend, Mobile (Flutter), Fullstack Web Developer, dan YouTuber (@ArgesYt). Mahasiswa Teknik Informatika Politeknik Negeri Jember dengan 2 HKI terdaftar DJKI.",
+    "Portfolio Argeswara Pradana Karamullah — Frontend, Mobile (Flutter), Fullstack Web Developer, dan YouTuber (@ArgesYt) asal Sidoarjo, mahasiswa Teknik Informatika Politeknik Negeri Jember PSDKU 4 Sidoarjo dengan 2 HKI terdaftar DJKI.",
 
   author: {
     name: "Argeswara Pradana Karamullah",
