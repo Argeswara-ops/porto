@@ -1,14 +1,9 @@
-// Shared placeholder thumbnails for the About card grids (Project Log + Achievements). Six demo
-// images with fixed alts, defined ONCE so the image↔alt pairing can't drift between the two grids.
-// The shape matches ContentCardProps (`image` + `imageAlt`), so a card spreads a thumb directly:
-// `{ ...demoThumbs.retroChat, title: … }`. Plain Vite image imports (no Sharp), like the home demo
-// imagery — swap these for real per-card art when the projects/achievements have their own.
-import cssGrid from "@images/demo/post-css-grid.jpg";
-import floppyDisk from "@images/demo/post-floppy-disk.jpg";
-import retroDeploy from "@images/demo/post-retro-deploy.jpg";
-import cliQuest from "@images/demo/project-cli-quest.png";
-import pixelArt from "@images/demo/project-pixel-art.png";
-import retroChat from "@images/demo/project-retro-chat.png";
+// Shared project & achievement thumbnails (Cinematic Modern Cozy editorial visuals).
+import autoPrimaSukses from "@images/projects/auto-prima-sukses.jpg";
+import inhafiWeb from "@images/projects/inhafi-web.jpg";
+import kataloque from "@images/projects/kataloque.jpg";
+import oryzaSmart from "@images/projects/oryza-smart.jpg";
+import siskaApp from "@images/projects/siska-app.jpg";
 
 export interface DemoThumb {
   image: ImageMetadata;
@@ -17,21 +12,27 @@ export interface DemoThumb {
 
 export const demoThumbs = {
   retroChat: {
-    image: retroChat,
-    imageAlt: "A pixel-art chat application interface labelled Chatting App v1.0",
+    image: oryzaSmart,
+    imageAlt: "Mockup aplikasi mobile Oryza Smart",
   },
   retroDeploy: {
-    image: retroDeploy,
-    imageAlt: "An isometric illustration of a green-lit server room",
+    image: autoPrimaSukses,
+    imageAlt: "Visual studio cat otomotif PT Auto Prima Sukses",
   },
   cliQuest: {
-    image: cliQuest,
-    imageAlt: "A retro terminal running a text adventure on a CRT monitor",
+    image: siskaApp,
+    imageAlt: "Mockup aplikasi absensi dan kartu izin siswa SISKA",
   },
   pixelArt: {
-    image: pixelArt,
-    imageAlt: "A pixel-art sprite editor with a colour palette and canvas grid",
+    image: kataloque,
+    imageAlt: "Mockup platform katalog web Kataloque",
   },
-  cssGrid: { image: cssGrid, imageAlt: "A glowing sword rising from a pedestal in a crystal cave" },
-  floppyDisk: { image: floppyDisk, imageAlt: "A retro CRT monitor showing a pixel-art game menu" },
+  cssGrid: {
+    image: inhafiWeb,
+    imageAlt: "Mockup portal web akademik INHAFI",
+  },
+  floppyDisk: {
+    image: oryzaSmart,
+    imageAlt: "Ekosistem aplikasi mobile Oryza Smart di PT. Inovasi Utama Nusantara",
+  },
 } satisfies Record<string, DemoThumb>;
