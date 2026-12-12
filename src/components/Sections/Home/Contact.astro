@@ -31,16 +31,22 @@ const socials = [
   <div class="flex flex-col items-center gap-6 text-center">
     <p class="text-muted-foreground max-w-2xl text-base">{portfolioData.contact.prompt}</p>
 
-    <div class="flex flex-col gap-4 sm:flex-row">
+    <div class="flex flex-wrap justify-center gap-3.5">
+      <a
+        href={siteData.author.whatsapp ?? "https://wa.me/6287851697466"}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="pixel-btn pixel-btn--green px-6 py-3.5"
+      >
+        WhatsApp · {siteData.author.phone ?? "087851697466"}
+      </a>
       <a
         href={`mailto:${siteData.author.email}`}
-        class="pixel-btn pixel-btn--blue px-5 py-4 text-sm uppercase sm:text-base"
+        class="pixel-btn pixel-btn--blue px-6 py-3.5"
       >
         Email Me
       </a>
-      <a href="/contact/" class="pixel-btn px-5 py-4 text-sm uppercase sm:text-base">
-        Let's Talk
-      </a>
+      <a href="/contact/" class="pixel-btn px-6 py-3.5"> Let's Talk </a>
     </div>
 
     <ul class="flex flex-wrap justify-center gap-4">

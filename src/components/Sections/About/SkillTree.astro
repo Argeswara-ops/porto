@@ -29,16 +29,17 @@ const toneBg: Record<Tone, string> = {
 
   <ul class="grid gap-6 sm:grid-cols-3">
     {
-      skills.map((skill) => (
+      skills.map((skill, idx) => (
         <PixelPanel
           as="li"
-          class="hover:border-primary/40 flex flex-col items-center gap-3.5 p-6 text-center transition-all duration-300 hover:-translate-y-0.5"
+          class="group hover:border-primary/40 flex flex-col items-center gap-3.5 p-6 text-center transition-all duration-300 hover:-translate-y-1"
         >
           <div
             class:list={[
-              "flex size-12 items-center justify-center rounded-2xl border",
+              "animate-cozy-float flex size-12 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-110",
               toneBg[skill.tone],
             ]}
+            style={`animation-delay: ${idx * 450}ms;`}
           >
             <PixelIcon name={skill.icon} class:list={["size-6", toneText[skill.tone]]} />
           </div>

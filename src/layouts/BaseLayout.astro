@@ -6,6 +6,7 @@
  */
 import "@/styles/global.css";
 
+import FloatingWhatsApp from "@components/Sections/Global/FloatingWhatsApp.astro";
 import Footer from "@components/Sections/Global/Footer.astro";
 import Header from "@components/Sections/Global/Header.astro";
 import { siteLang } from "@config/siteSettings.json";
@@ -41,5 +42,6 @@ const { title, description, image, noindex = false, schema, article } = Astro.pr
       <slot />
     </main>
     <Footer />
+    <FloatingWhatsApp />
   </body>
 </html>

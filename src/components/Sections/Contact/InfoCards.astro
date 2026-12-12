@@ -17,6 +17,8 @@ import siteData from "@config/siteData.json";
 import { socialHref } from "@config/socialData.json";
 
 const email = siteData.author.email;
+const phone = siteData.author.phone ?? "087851697466";
+const whatsapp = siteData.author.whatsapp ?? "https://wa.me/6287851697466";
 const youtube = socialHref("youtube");
 const tiktok = socialHref("tiktok");
 const instagram = socialHref("instagram");
@@ -35,9 +37,18 @@ const cards: readonly {
   external?: boolean;
 }[] = [
   {
+    tag: "WhatsApp / Phone",
+    tone: "success",
+    title: "Chat Langsung",
+    blurb: "Hubungi langsung via WhatsApp atau telepon untuk respon cepat",
+    value: phone,
+    href: whatsapp,
+    external: true,
+  },
+  {
     tag: "E-Mail",
     tone: "info",
-    title: "Telepathy",
+    title: "Email",
     blurb: "Kirim pesan langsung untuk kolaborasi proyek atau bisnis",
     value: email,
     href: `mailto:${email}`,

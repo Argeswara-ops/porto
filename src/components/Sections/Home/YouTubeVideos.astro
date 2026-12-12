@@ -121,12 +121,17 @@ const videos = await getLatestVideos();
                 aria-hidden="true"
               />
               <span
-                class="bg-primary text-primary-foreground pointer-events-none absolute top-1/2 left-1/2 flex size-13 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-lg transition-transform duration-200 group-hover:scale-110"
+                class="pointer-events-none absolute top-1/2 left-1/2 flex size-13 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
                 aria-hidden="true"
               >
-                <svg class="ml-0.5 size-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
+                <span class="bg-primary/50 animate-wa-ring absolute inset-0 rounded-full" />
+                <span
+                  class="bg-primary text-primary-foreground relative flex size-13 items-center justify-center rounded-full shadow-lg transition-transform duration-200 group-hover:scale-110"
+                >
+                  <svg class="ml-0.5 size-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
               </span>
             </button>
           </div>

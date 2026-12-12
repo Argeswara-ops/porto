@@ -10,6 +10,9 @@ const siteData = {
   author: {
     name: "Argeswara Pradana Karamullah",
     email: "argeswaraa@gmail.com",
+    phone: "087851697466",
+    whatsapp:
+      "https://wa.me/6287851697466?text=Halo%20Argeswara%2C%20saya%20ingin%20berdiskusi%20atau%20berkolaborasi!",
     // Ships EMPTY on purpose: BaseHead only emits `twitter:creator` when this is set, so an unfilled
     // template omits the tag rather than attributing every page to a handle that doesn't exist.
     twitter: "",

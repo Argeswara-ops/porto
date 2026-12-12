@@ -1,5 +1,5 @@
 ---
-// src/components/Sections/Home/Hero.astro — Cinematic Modern Cozy Hero with editorial portrait.
+// src/components/Sections/Home/Hero.astro — Cinematic Modern Cozy Hero with gentle motion.
 import { PixelIcon } from "@components/svg/pixel-icons";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import portfolioData from "@config/portfolioData.json";
@@ -16,20 +16,20 @@ const youtubeUrl = socialHref("youtube");
   aria-labelledby="hero-heading"
   class="relative overflow-hidden p-7 sm:p-10 md:p-12 lg:p-14"
 >
-  <!-- Ambient golden-hour cinematic glow -->
+  <!-- Breathing golden-hour cinematic glows -->
   <div
-    class="from-primary/18 via-secondary/8 pointer-events-none absolute -top-28 -left-24 size-96 rounded-full bg-gradient-to-br to-transparent blur-3xl"
+    class="from-primary/20 via-secondary/10 animate-cozy-glow-drift pointer-events-none absolute -top-28 -left-24 size-96 rounded-full bg-gradient-to-br to-transparent blur-3xl"
     aria-hidden="true"
   >
   </div>
   <div
-    class="from-secondary/14 via-primary/8 pointer-events-none absolute -right-24 -bottom-28 size-96 rounded-full bg-gradient-to-tl to-transparent blur-3xl"
+    class="from-secondary/16 via-primary/10 animate-cozy-glow-drift animate-delay-1000 pointer-events-none absolute -right-24 -bottom-28 size-96 rounded-full bg-gradient-to-tl to-transparent blur-3xl"
     aria-hidden="true"
   >
   </div>
 
   <div class="relative grid min-w-0 items-center gap-10 lg:grid-cols-[1.25fr_0.85fr] lg:gap-12">
-    <div class="flex min-w-0 flex-col items-start gap-5">
+    <div class="animate-fade-in-up flex min-w-0 flex-col items-start gap-5">
       <p class="text-primary text-sm font-medium">Argeswara Pradana Karamullah</p>
 
       <h1 id="hero-heading" class="h1 text-foreground text-balance">
@@ -41,27 +41,33 @@ const youtubeUrl = socialHref("youtube");
       </p>
 
       <div class="flex flex-wrap items-center gap-3.5 pt-1">
-        <a href="/projects/" class="pixel-btn pixel-btn--blue px-6 py-3.5">
+        <a href="/projects/" class="pixel-btn pixel-btn--blue group px-6 py-3.5">
           Lihat Proyek
-          <PixelIcon name="arrow-right" class="size-3.5" />
+          <PixelIcon
+            name="arrow-right"
+            class="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+          />
         </a>
         <a href="/contact/" class="pixel-btn px-6 py-3.5">Hubungi Saya</a>
         <a
           href={youtubeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="primary-focus text-muted-foreground hover:text-primary inline-flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors"
+          class="primary-focus group text-muted-foreground hover:text-primary inline-flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors"
         >
-          <PixelIcon name="youtube" class="text-secondary-500 dark:text-secondary size-4" />
+          <PixelIcon
+            name="youtube"
+            class="text-secondary-500 dark:text-secondary size-4 transition-transform duration-200 group-hover:scale-115"
+          />
           ARGES YT
         </a>
       </div>
     </div>
 
-    <!-- Cinematic Editorial Portrait -->
-    <div class="relative mx-auto w-full max-w-[320px] lg:max-w-none">
+    <!-- Gently floating Cinematic Editorial Portrait -->
+    <div class="animate-cozy-float-slow relative mx-auto w-full max-w-[320px] lg:max-w-none">
       <div
-        class="from-primary/30 via-secondary/20 to-primary/10 absolute -inset-2 rounded-[2rem] bg-gradient-to-tr opacity-70 blur-2xl"
+        class="from-primary/30 via-secondary/20 to-primary/10 animate-cozy-glow-drift absolute -inset-2 rounded-[2rem] bg-gradient-to-tr opacity-70 blur-2xl"
         aria-hidden="true"
       >
       </div>
@@ -75,7 +81,7 @@ const youtubeUrl = socialHref("youtube");
           alt="Foto profil Argeswara Pradana Karamullah"
           loading="eager"
           decoding="async"
-          class="size-full object-cover object-top"
+          class="size-full object-cover object-top transition-transform duration-700 hover:scale-105"
         />
         <div
           class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-14 text-white"
@@ -85,6 +91,14 @@ const youtubeUrl = socialHref("youtube");
             Polije PSDKU 4 Sidoarjo · 2 HKI DJKI · @ArgesYt
           </p>
         </div>
+      </div>
+
+      <!-- Floating ambient icon accent -->
+      <div
+        class="bg-card/90 border-border text-primary animate-cozy-float pointer-events-none absolute -top-3 -right-3 flex size-11 items-center justify-center rounded-2xl border shadow-lg backdrop-blur-md"
+        aria-hidden="true"
+      >
+        <PixelIcon name="code" class="size-5" />
       </div>
     </div>
   </div>

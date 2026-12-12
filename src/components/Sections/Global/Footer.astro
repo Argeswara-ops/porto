@@ -14,6 +14,12 @@ const socialLinks: readonly SocialLink[] = [
   { ...socialLink("youtube"), external: true },
   { ...socialLink("tiktok"), external: true },
   { ...socialLink("instagram"), external: true },
+  {
+    name: "whatsapp",
+    label: `WhatsApp ${siteData.author.phone ?? "087851697466"}`,
+    href: siteData.author.whatsapp ?? "https://wa.me/6287851697466",
+    external: true,
+  },
   { name: "email", label: "Email", href: `mailto:${siteData.author.email}` },
 ];
 

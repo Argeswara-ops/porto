@@ -1,0 +1,40 @@
+---
+// src/components/Sections/Global/FloatingWhatsApp.astro — Animated floating WhatsApp button.
+// Smooth bobbing float + soft pulsing ring + hover tooltip. Respects prefers-reduced-motion.
+import { PixelIcon } from "@components/svg/pixel-icons";
+import siteData from "@config/siteData.json";
+
+const whatsappHref = siteData.author.whatsapp ?? "https://wa.me/6287851697466";
+const phoneDisplay = siteData.author.phone ?? "087851697466";
+---
+
+<div class="fixed right-5 bottom-5 z-50 sm:right-7 sm:bottom-7">
+  <a
+    href={whatsappHref}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`Chat WhatsApp Argeswara (${phoneDisplay})`}
+    class="group animate-cozy-float relative flex items-center"
+  >
+    <!-- Hover tooltip -->
+    <span
+      class="bg-card/95 border-border text-foreground pointer-events-none mr-3 hidden translate-x-2 rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 sm:inline-flex"
+    >
+      Chat WhatsApp · {phoneDisplay}
+    </span>
+
+    <!-- Pulsing ring + button circle -->
+    <span class="relative flex size-14 items-center justify-center">
+      <span
+        class="bg-success/50 animate-wa-ring pointer-events-none absolute inset-0 rounded-full"
+        aria-hidden="true"
+      >
+      </span>
+      <span
+        class="bg-success text-success-foreground relative flex size-14 items-center justify-center rounded-full shadow-xl transition-transform duration-200 group-hover:scale-110 group-active:scale-95"
+      >
+        <PixelIcon name="whatsapp" class="size-7" />
+      </span>
+    </span>
+  </a>
+</div>

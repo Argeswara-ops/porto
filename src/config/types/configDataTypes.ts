@@ -13,6 +13,8 @@ export interface SiteDataProps {
   author: {
     name: string;
     email: string;
+    phone?: string;
+    whatsapp?: string;
     twitter: string; // for twitter card attribution, e.g. "@handle" minus the @
   };
   // fallback social/OG image when a page has none
