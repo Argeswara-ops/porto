@@ -1,33 +1,27 @@
 ---
-// src/components/Sections/About/Gear.astro — Figma "Equipment Section" (node 25:215).
-//
-// Section heading + a single pixel card holding a five-row spec list (EDITOR / TERMINAL / MONITOR /
-// KEYBOARD / FUEL). The same label→value row as the Dev Profile card, so it's a plain <dl>. Below
-// the fold → <Reveal>. Tokens only.
-//
-// CONTENT: the mock's demo gear (retro flavour, typed local) — swap for a real setup.
+// src/components/Sections/About/Gear.astro — Cozy modern setup / workspace specs.
 import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import { Reveal } from "@components/ui/reveal";
 
 const gear = [
   { label: "Editor", value: "VS Code" },
-  { label: "Terminal", value: "Zsh + Tmux" },
-  { label: "Monitor", value: "Ultrawide 4K" },
-  { label: "Keyboard", value: "Mechanical KB" },
-  { label: "Fuel", value: "Black Coffee" },
+  { label: "Terminal", value: "PowerShell / Zsh" },
+  { label: "Design & UI", value: "Figma + Tailwind CSS" },
+  { label: "Mobile SDK", value: "Flutter & Android Studio" },
+  { label: "Fuel", value: "Kopi & Musik Lo-Fi" },
 ] as const;
 ---
 
 <Reveal as="section" aria-labelledby="gear-heading" class="flex flex-col gap-6">
-  <SectionHeading id="gear-heading" title="Setup / Gear" />
+  <SectionHeading id="gear-heading" title="Setup & Daily Tools" />
 
-  <PixelPanel as="dl" class="flex flex-col gap-3 p-5 sm:p-6">
+  <PixelPanel as="dl" class="divide-border/70 flex flex-col divide-y px-6 py-2 sm:px-7">
     {
       gear.map((row) => (
-        <div class="flex items-center justify-between gap-4 text-xs font-bold uppercase sm:text-sm">
-          <dt class="text-info">{row.label}:</dt>
-          <dd class="text-foreground">{row.value}</dd>
+        <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
+          <dt class="text-muted-foreground font-medium">{row.label}</dt>
+          <dd class="text-foreground font-semibold">{row.value}</dd>
         </div>
       ))
     }

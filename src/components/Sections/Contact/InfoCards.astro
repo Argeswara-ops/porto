@@ -17,8 +17,10 @@ import siteData from "@config/siteData.json";
 import { socialHref } from "@config/socialData.json";
 
 const email = siteData.author.email;
+const youtube = socialHref("youtube");
+const tiktok = socialHref("tiktok");
+const instagram = socialHref("instagram");
 const github = socialHref("github");
-const discord = socialHref("discord");
 
 /** Strip scheme + trailing slash for the displayed value (the box still links to the full URL). */
 const display = (url: string): string => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -30,30 +32,51 @@ const cards: readonly {
   blurb: string;
   value: string;
   href: string;
+  external?: boolean;
 }[] = [
   {
     tag: "E-Mail",
     tone: "info",
     title: "Telepathy",
-    blurb: "Direct digital link to my HQ mailbox",
+    blurb: "Kirim pesan langsung untuk kolaborasi proyek atau bisnis",
     value: email,
     href: `mailto:${email}`,
   },
   {
-    tag: "Community",
+    tag: "YouTube",
+    tone: "secondary",
+    title: "ARGES YT",
+    blurb: "Konten gaming seru & hiburan di channel YouTube saya",
+    value: display(youtube),
+    href: youtube,
+    external: true,
+  },
+  {
+    tag: "TikTok",
     tone: "success",
-    title: "Discord Bar",
-    blurb: "Hang out with fellow retro hackers",
-    value: display(discord),
-    href: discord,
+    title: "TikTok Creator",
+    blurb: "Klip singkat & momen seru di TikTok",
+    value: display(tiktok),
+    href: tiktok,
+    external: true,
+  },
+  {
+    tag: "Instagram",
+    tone: "warning",
+    title: "Instagram",
+    blurb: "Update harian, karya, dan aktivitas terbaru",
+    value: display(instagram),
+    href: instagram,
+    external: true,
   },
   {
     tag: "Codebase",
-    tone: "secondary",
+    tone: "primary",
     title: "GitHub Hub",
-    blurb: "Inspect my open-source pipelines",
+    blurb: "Lihat repositori & kode proyek saya di GitHub",
     value: display(github),
     href: github,
+    external: true,
   },
 ];
 ---
@@ -69,7 +92,9 @@ const cards: readonly {
         <p class="text-muted-foreground text-xs">{card.blurb}</p>
         <a
           href={card.href}
-          class="bg-accent border-border text-info hover:text-success primary-focus block w-full truncate border-2 p-3 text-sm uppercase transition-colors"
+          target={card.external ? "_blank" : undefined}
+          rel={card.external ? "noopener noreferrer" : undefined}
+          class="bg-muted/70 border-border/80 text-foreground hover:border-primary/50 hover:text-primary primary-focus block w-full truncate rounded-xl border px-4 py-3 font-mono text-xs transition-colors sm:text-sm"
         >
           {card.value}
         </a>

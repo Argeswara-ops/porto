@@ -3,9 +3,9 @@ import { type SiteDataProps } from "./types/configDataTypes";
 // Site metadata. Edit with your project's details.
 const siteData = {
   name: "Argeswara",
-  title: "Argeswara Pradana Karamullah — Fullstack Web Developer",
+  title: "Argeswara Pradana Karamullah — Developer & Content Creator",
   description:
-    "Portfolio Argeswara Pradana Karamullah, fullstack web developer yang membangun pengalaman web modern, cepat, dan mudah digunakan.",
+    "Portfolio Argeswara Pradana Karamullah — Frontend, Mobile (Flutter), Fullstack Web Developer, dan YouTuber (@ArgesYt). Mahasiswa Teknik Informatika Politeknik Negeri Jember dengan 2 HKI terdaftar DJKI.",
 
   author: {
     name: "Argeswara Pradana Karamullah",
@@ -17,7 +17,7 @@ const siteData = {
 
   defaultImage: {
     src: "/og.jpg",
-    alt: "8-BitQuest",
+    alt: "Argeswara Pradana Karamullah — Portfolio",
   },
 
   // Social/profile URLs, surfaced as the Organization `sameAs` in JSON-LD (see @js/schema) AND used
@@ -28,8 +28,9 @@ const siteData = {
   sameAs: [
     "https://github.com/Argeswara-ops",
     "https://www.linkedin.com/in/argeswaraa",
-    "https://www.instagram.com/argeswara_",
     "https://www.youtube.com/@ArgesYt",
+    "https://www.tiktok.com/@gustavogaming2",
+    "https://www.instagram.com/argeswara_",
   ],
 } satisfies SiteDataProps;
 

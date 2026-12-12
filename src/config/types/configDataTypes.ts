@@ -62,6 +62,36 @@ export interface LegalPageProps {
 // the two documents each locale's legalData file must provide
 export type LegalData = Record<"terms" | "privacy", LegalPageProps>;
 
+// experience, education, and HKI (intellectual property) entries used across Home & About
+export interface ExperienceItem {
+  role: string;
+  company: string;
+  type: string; // e.g. "Magang · Hybrid", "Magang · Remote", "Proyek Fullstack"
+  period: string;
+  location: string;
+  product?: { label: string; url?: string };
+  summary: string;
+  skills: readonly string[];
+}
+
+export interface EducationItem {
+  institution: string;
+  major: string;
+  period: string;
+  location: string;
+}
+
+export interface HkiItem {
+  title: string;
+  type: string; // e.g. "Program Komputer", "Kompilasi Ciptaan / Data"
+  applicationNo: string; // e.g. "EC002026230993"
+  registrationNo: string; // e.g. "001620511"
+  date: string;
+  holder: string;
+  certificateUrl: string;
+  summary: string;
+}
+
 // --------------------------------------------------------
 // portfolio data (buyer-customized copy + values). See src/config/portfolioData.json.ts.
 // Only the facts a buyer is expected to make their own — identity, biography, experience/stat values,
@@ -86,6 +116,9 @@ export interface PortfolioDataProps {
   };
   home: { tagline: string; heading: string; intro: string }; // home hero
   contact: { prompt: string }; // home Contact-section prompt
+  experience: readonly ExperienceItem[];
+  education: readonly EducationItem[];
+  hki: readonly HkiItem[];
 }
 
 // --------------------------------------------------------

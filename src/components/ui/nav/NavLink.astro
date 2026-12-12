@@ -28,8 +28,8 @@ export const navLink = tv({
       // drop an absolutely-positioned ► pointer into the slot that fades in on hover/active with no
       // reflow — see Sections/Global/Header.astro.
       retro: [
-        "group relative px-2 py-1 pl-6 font-display text-[16px] leading-6 uppercase",
-        "text-foreground not-aria-[current=page]:hover:text-success aria-[current=page]:text-success",
+        "group relative rounded-full px-3.5 py-2 font-sans text-sm font-medium transition-all",
+        "text-muted-foreground not-aria-[current=page]:hover:bg-accent/70 not-aria-[current=page]:hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground",
       ],
     },
   },

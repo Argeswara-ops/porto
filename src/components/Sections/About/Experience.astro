@@ -1,0 +1,87 @@
+---
+// src/components/Sections/About/Experience.astro — Cozy editorial Career Experience & Education.
+import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
+import { PixelIcon } from "@components/svg/pixel-icons";
+import { Badge } from "@components/ui/badge";
+import { PixelPanel } from "@components/ui/pixel-panel";
+import { Reveal } from "@components/ui/reveal";
+import portfolioData from "@config/portfolioData.json";
+
+const { experience, education } = portfolioData;
+---
+
+<Reveal as="section" aria-labelledby="experience-heading" class="flex flex-col gap-10">
+  <div class="flex flex-col gap-6">
+    <SectionHeading id="experience-heading" title="Experience" />
+
+    <ol class="flex flex-col gap-5">
+      {
+        experience.map((item) => (
+          <PixelPanel
+            as="li"
+            class="hover:border-primary/35 flex flex-col gap-3.5 p-6 transition-colors sm:p-7"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge pixel variant="primary">
+                {item.period}
+              </Badge>
+              <span class="text-muted-foreground text-xs font-medium">{item.type}</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <h3 class="h3 text-card-foreground text-balance">{item.role}</h3>
+              <p class="text-primary text-sm font-medium">
+                {item.company} · <span class="text-muted-foreground">{item.location}</span>
+              </p>
+            </div>
+
+            <p class="text-muted-foreground text-sm leading-relaxed">{item.summary}</p>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <ul class="flex flex-wrap gap-2">
+                {item.skills.map((skill) => (
+                  <li class="bg-muted/80 text-muted-foreground border-border/70 rounded-full border px-3 py-0.5 text-xs font-medium">
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+
+              {item.product?.url && (
+                <a
+                  href={item.product.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="primary-focus text-primary hover:text-foreground inline-flex items-center gap-1.5 text-sm font-semibold transition-colors"
+                >
+                  {item.product.label}
+                  <PixelIcon name="arrow-right" class="size-3.5" />
+                </a>
+              )}
+            </div>
+          </PixelPanel>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="flex flex-col gap-6">
+    <SectionHeading id="education-heading" title="Education" />
+
+    <ul class="flex flex-col gap-4">
+      {
+        education.map((edu) => (
+          <PixelPanel as="li" class="flex flex-col gap-2 p-6 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge pixel variant="success">
+                {edu.period}
+              </Badge>
+              <span class="text-muted-foreground text-xs font-medium">{edu.location}</span>
+            </div>
+            <h3 class="h3 text-card-foreground text-balance">{edu.institution}</h3>
+            <p class="text-primary text-sm font-medium">{edu.major}</p>
+          </PixelPanel>
+        ))
+      }
+    </ul>
+  </div>
+</Reveal>

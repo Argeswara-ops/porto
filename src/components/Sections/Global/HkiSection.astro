@@ -1,0 +1,62 @@
+---
+// src/components/Sections/Global/HkiSection.astro — Intellectual Property (HKI / DJKI) showcase.
+import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
+import { PixelIcon } from "@components/svg/pixel-icons";
+import { Badge } from "@components/ui/badge";
+import { PixelPanel } from "@components/ui/pixel-panel";
+import { Reveal } from "@components/ui/reveal";
+import portfolioData from "@config/portfolioData.json";
+
+const certificates = portfolioData.hki;
+---
+
+<Reveal as="section" aria-labelledby="hki-heading" class="flex flex-col gap-6">
+  <SectionHeading id="hki-heading" title="HKI & Hak Cipta (DJKI)" />
+
+  <div class="grid gap-6 md:grid-cols-2">
+    {
+      certificates.map((cert) => (
+        <PixelPanel
+          as="article"
+          class="hover:border-primary/40 flex flex-col justify-between gap-5 p-6 transition-all duration-300 hover:-translate-y-0.5 sm:p-7"
+        >
+          <div class="flex flex-col gap-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge pixel variant="success">
+                HKI Terdaftar
+              </Badge>
+              <span class="text-muted-foreground font-mono text-xs font-medium">
+                No. {cert.registrationNo}
+              </span>
+            </div>
+
+            <h3 class="h3 text-card-foreground text-balance">{cert.title}</h3>
+
+            <p class="text-muted-foreground text-sm leading-relaxed">{cert.summary}</p>
+
+            <dl class="border-border/70 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 border-t pt-4 text-xs sm:text-sm">
+              <dt class="text-muted-foreground font-medium">Jenis</dt>
+              <dd class="text-foreground font-medium">{cert.type}</dd>
+              <dt class="text-muted-foreground font-medium">Permohonan</dt>
+              <dd class="text-foreground font-mono">{cert.applicationNo}</dd>
+              <dt class="text-muted-foreground font-medium">Tanggal</dt>
+              <dd class="text-foreground font-medium">{cert.date}</dd>
+              <dt class="text-muted-foreground font-medium">Pemegang</dt>
+              <dd class="text-foreground font-medium">{cert.holder}</dd>
+            </dl>
+          </div>
+
+          <a
+            href={cert.certificateUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="primary-focus text-primary hover:text-foreground inline-flex w-fit items-center gap-2 text-sm font-semibold transition-colors"
+          >
+            Lihat Sertifikat HKI
+            <PixelIcon name="arrow-right" class="size-3.5" />
+          </a>
+        </PixelPanel>
+      ))
+    }
+  </div>
+</Reveal>

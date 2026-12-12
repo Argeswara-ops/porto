@@ -62,6 +62,8 @@ const projectsCollection = defineCollection({
       archCaption: z.string(), // ARC_MAP caption, e.g. "[Packet Switching Engine]"
       challenge: z.object({ title: z.string(), body: z.string() }),
       solution: z.object({ title: z.string(), body: z.string() }),
+      liveUrl: z.url().optional(), // optional live website/app URL
+      hkiUrl: z.url().optional(), // optional DJKI HKI certificate URL
       draft: z.boolean().optional(),
     }),
 });

@@ -1,23 +1,98 @@
 ---
-// src/components/Sections/Home/Hero.astro — Figma "Header - Hero Panel" (node 5:4).
-//
-// The home hero: the shared Global/HeroPanel (PLAYER 1 tag + H1 + intro) plus the two CTAs —
-// READ BLOG (blue pixel button) + SAY HI (pink) — passed through its slot. Above the fold, so no
-// scroll-reveal (a scroll-timeline element already in view renders mid-progress). Tokens only.
-//
-// Copy (tag, H1, intro) comes from portfolioData.home — the buyer-editable home introduction. The
-// READ BLOG / SAY HI CTAs point at the real /blog/ and /contact/ routes.
-import HeroPanel from "@components/Sections/Global/HeroPanel.astro";
+// src/components/Sections/Home/Hero.astro — Cinematic Modern Cozy Hero with editorial portrait.
+import { PixelIcon } from "@components/svg/pixel-icons";
+import { Badge } from "@components/ui/badge";
+import { PixelPanel } from "@components/ui/pixel-panel";
 import portfolioData from "@config/portfolioData.json";
+import { socialHref } from "@config/socialData.json";
+import profileAvatar from "@images/profile-avatar.jpg";
 
 const { tagline, heading, intro } = portfolioData.home;
+const youtubeUrl = socialHref("youtube");
 ---
 
-<HeroPanel headingId="hero-heading" tagline={tagline} heading={heading} intro={intro}>
-  <div class="flex flex-col gap-4 pt-2 sm:flex-row">
-    <a href="/projects/" class="pixel-btn pixel-btn--blue px-5 py-4 text-sm uppercase sm:text-base">
-      View Projects
-    </a>
-    <a href="/contact/" class="pixel-btn px-5 py-4 text-sm uppercase sm:text-base"> Say Hi </a>
+<PixelPanel
+  as="section"
+  elevated
+  aria-labelledby="hero-heading"
+  class="relative overflow-hidden p-7 sm:p-10 md:p-12 lg:p-14"
+>
+  <!-- Ambient golden-hour cinematic glow -->
+  <div
+    class="from-primary/18 via-secondary/8 pointer-events-none absolute -top-28 -left-24 size-96 rounded-full bg-gradient-to-br to-transparent blur-3xl"
+    aria-hidden="true"
+  >
   </div>
-</HeroPanel>
+  <div
+    class="from-secondary/14 via-primary/8 pointer-events-none absolute -right-24 -bottom-28 size-96 rounded-full bg-gradient-to-tl to-transparent blur-3xl"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="relative grid items-center gap-10 lg:grid-cols-[1.25fr_0.85fr] lg:gap-12">
+    <div class="flex flex-col items-start gap-6">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <Badge pixel variant="success">
+          <span class="bg-success size-1.5 rounded-full" aria-hidden="true"></span>
+          Available for Collaboration
+        </Badge>
+        <Badge pixel variant="muted">{tagline}</Badge>
+      </div>
+
+      <h1 id="hero-heading" class="h1 text-foreground text-balance">
+        {heading}
+      </h1>
+
+      <p class="text-muted-foreground max-w-xl text-base leading-relaxed text-balance sm:text-lg">
+        {intro}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3.5 pt-1">
+        <a href="/projects/" class="pixel-btn pixel-btn--blue px-6 py-3.5">
+          Lihat Proyek
+          <PixelIcon name="arrow-right" class="size-3.5" />
+        </a>
+        <a href="/contact/" class="pixel-btn px-6 py-3.5">Hubungi Saya</a>
+        <a
+          href={youtubeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="primary-focus text-muted-foreground hover:text-primary inline-flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors"
+        >
+          <PixelIcon name="youtube" class="text-secondary-500 dark:text-secondary size-4" />
+          ARGES YT
+        </a>
+      </div>
+    </div>
+
+    <!-- Cinematic Editorial Portrait -->
+    <div class="relative mx-auto w-full max-w-[320px] lg:max-w-none">
+      <div
+        class="from-primary/30 via-secondary/20 to-primary/10 absolute -inset-2 rounded-[2rem] bg-gradient-to-tr opacity-70 blur-2xl"
+        aria-hidden="true"
+      >
+      </div>
+      <div
+        class="border-border/80 bg-accent relative aspect-[4/5] overflow-hidden rounded-3xl border shadow-2xl"
+      >
+        <img
+          src={profileAvatar.src}
+          width={profileAvatar.width}
+          height={profileAvatar.height}
+          alt="Foto profil Argeswara Pradana Karamullah"
+          loading="eager"
+          decoding="async"
+          class="size-full object-cover object-top"
+        />
+        <div
+          class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-14 text-white"
+        >
+          <p class="font-display text-2xl leading-tight">Argeswara</p>
+          <p class="text-xs font-medium text-white/80">
+            Polije Informatics · 2 HKI DJKI · @ArgesYt
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</PixelPanel>

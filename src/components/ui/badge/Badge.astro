@@ -7,24 +7,20 @@ import { tv, type VariantProps } from "tailwind-variants";
 type Props = HTMLAttributes<"span"> & VariantProps<typeof badge>;
 
 export const badge = tv({
-  base: ["inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"],
+  base: ["inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"],
   variants: {
     variant: {
-      primary: "bg-primary text-primary-foreground",
-      secondary: "bg-secondary text-secondary-foreground",
-      muted: "bg-muted text-muted-foreground",
+      primary: "bg-primary/15 text-primary border border-primary/25",
+      secondary: "bg-secondary/20 text-secondary-700 dark:text-secondary border border-secondary/30",
+      muted: "bg-muted text-muted-foreground border border-border",
       outline: "border-border text-foreground border",
-      info: "bg-info text-info-foreground",
-      success: "bg-success text-success-foreground",
-      warning: "bg-warning text-warning-foreground",
-      error: "bg-error text-error-foreground",
+      info: "bg-primary/15 text-info border border-primary/25",
+      success: "bg-success/15 text-success border border-success/25",
+      warning: "bg-warning/15 text-warning border border-warning/25",
+      error: "bg-error/15 text-error border border-error/25",
     },
-    // `pixel` is the 8-BitQuest retro treatment (Figma "Background+Border" tag: PLAYER 1 / QUEST /
-    // LORE / TECH / PROJECT). Same opt-in-variant pattern as ui/nav's `retro`. It re-tunes the shell
-    // only — 2px black frame, chunkier padding, bold uppercase Space Mono — and reuses the tone
-    // `variant` for colour. tailwind-merge (via tv) lets these win over the base px/py/font-weight.
     pixel: {
-      true: "border-2 border-border px-2.5 py-1 font-bold tracking-wide uppercase",
+      true: "rounded-full px-3 py-1 text-[11px] font-semibold tracking-wider uppercase",
       false: "",
     },
   },

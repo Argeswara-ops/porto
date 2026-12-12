@@ -43,6 +43,12 @@ export const socialPlatforms = {
     match: "youtube.com",
     fallback: "https://www.youtube.com/",
   },
+  tiktok: {
+    label: "TikTok",
+    icon: "tiktok",
+    match: "tiktok.com",
+    fallback: "https://www.tiktok.com/",
+  },
   // No pixel glyph in the 18-icon set — used by InfoCards, which renders text values, not icons.
   discord: {
     label: "Discord",

@@ -1,7 +1,7 @@
 ---
-name: "@admin"
-avatar: "../../assets/images/hero-avatar.jpg"
+name: "Argeswara Pradana Karamullah"
+avatar: "../../assets/images/profile-avatar.jpg"
 authorLink: "/about/"
 ---
 
-Argeswara Pradana Karamullah — fullstack web developer yang membangun produk digital dari frontend hingga backend.
+Argeswara Pradana Karamullah — Frontend, Mobile (Flutter), Fullstack Web Developer, dan YouTuber (@ArgesYt).

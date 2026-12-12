@@ -16,10 +16,10 @@ type Props = HTMLAttributes<"div"> &
   };
 
 export const pixelPanel = tv({
-  base: "bg-card text-card-foreground border-border border-4",
+  base: "bg-card/85 text-card-foreground border-border rounded-2xl border backdrop-blur-md",
   variants: {
-    // hero panels lift with the larger shadow; cards use the standard one.
-    elevated: { true: "shadow-pixel-lg", false: "shadow-pixel" },
+    // hero panels lift with the larger shadow and softer radius; cards use the standard one.
+    elevated: { true: "rounded-3xl shadow-pixel-lg", false: "shadow-pixel" },
   },
   defaultVariants: { elevated: false },
 });
