@@ -7,10 +7,10 @@ interface Props {
 const { title, id } = Astro.props as Props;
 ---
 
-<div class="flex w-full items-center gap-5">
-  <h2 {id} class="h2 text-foreground shrink-0">{title}</h2>
+<div class="flex w-full min-w-0 items-center gap-4 sm:gap-5">
+  <h2 {id} class="h2 text-foreground min-w-0 text-balance">{title}</h2>
   <span
-    class="from-border/90 via-border/40 h-px flex-1 bg-gradient-to-r to-transparent"
+    class="from-border/90 via-border/40 hidden h-px flex-1 bg-gradient-to-r to-transparent sm:block"
     aria-hidden="true"
   ></span>
 </div>

@@ -35,9 +35,9 @@ const { title, description, image, noindex = false, schema, article } = Astro.pr
       article={article}
     />
   </head>
-  <body class="flex min-h-[100lvh] flex-col">
+  <body class="flex min-h-[100lvh] flex-col overflow-x-clip">
     <Header />
-    <main class="flex-1">
+    <main class="flex-1 overflow-x-clip">
       <slot />
     </main>
     <Footer />

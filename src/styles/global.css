@@ -84,7 +84,7 @@
   }
 
   html {
-    @apply bg-background text-foreground scheme-light dark:scheme-dark;
+    @apply bg-background text-foreground scheme-light dark:scheme-dark overflow-x-clip;
     font-family: var(--font-sans);
     line-height: 1.65;
     scroll-behavior: smooth;

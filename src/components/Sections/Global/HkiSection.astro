@@ -34,15 +34,15 @@ const certificates = portfolioData.hki;
 
             <p class="text-muted-foreground text-sm leading-relaxed">{cert.summary}</p>
 
-            <dl class="border-border/70 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 border-t pt-4 text-xs sm:text-sm">
+            <dl class="border-border/70 grid min-w-0 grid-cols-[max-content_1fr] gap-x-4 gap-y-2 border-t pt-4 text-xs sm:text-sm">
               <dt class="text-muted-foreground font-medium">Jenis</dt>
-              <dd class="text-foreground font-medium">{cert.type}</dd>
+              <dd class="text-foreground min-w-0 break-words font-medium">{cert.type}</dd>
               <dt class="text-muted-foreground font-medium">Permohonan</dt>
-              <dd class="text-foreground font-mono">{cert.applicationNo}</dd>
+              <dd class="text-foreground min-w-0 break-all font-mono">{cert.applicationNo}</dd>
               <dt class="text-muted-foreground font-medium">Tanggal</dt>
-              <dd class="text-foreground font-medium">{cert.date}</dd>
+              <dd class="text-foreground min-w-0 break-words font-medium">{cert.date}</dd>
               <dt class="text-muted-foreground font-medium">Pemegang</dt>
-              <dd class="text-foreground font-medium">{cert.holder}</dd>
+              <dd class="text-foreground min-w-0 break-words font-medium">{cert.holder}</dd>
             </dl>
           </div>
 
