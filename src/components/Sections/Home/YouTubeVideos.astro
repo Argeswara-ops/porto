@@ -1,0 +1,183 @@
+---
+// src/components/Sections/Home/YouTubeVideos.astro — Cinematic YouTube showcase for ARGES YT.
+// Tries YouTube's public RSS feed at build time (no API key needed) and falls back gracefully
+// to verified recent videos from @ArgesYt. Uses click-to-play lite embeds so initial page load
+// stays fast with zero third-party iframe overhead until a visitor presses play.
+import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
+import { PixelIcon } from "@components/svg/pixel-icons";
+import { PixelPanel } from "@components/ui/pixel-panel";
+import { Reveal } from "@components/ui/reveal";
+import { socialHref } from "@config/socialData.json";
+
+interface YouTubeVideo {
+  id: string;
+  title: string;
+}
+
+const CHANNEL_ID = "UCG85urbAIg5UiMEiVvYTB_g";
+const youtubeUrl = socialHref("youtube");
+
+const fallbackVideos: readonly YouTubeVideo[] = [
+  {
+    id: "gSPHzMi1u9Y",
+    title: "PESAWAT KEBAKARAN 55 KALI & BAYI JADI PILOT?! | Banana Airways Indonesia",
+  },
+  {
+    id: "umgHCNeQs0o",
+    title: "The end of journey - RV THERE YET",
+  },
+  {
+    id: "9YuJr8k8Joc",
+    title: "Review Level 1 Game Criminal case",
+  },
+];
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'");
+}
+
+async function getLatestVideos(): Promise<readonly YouTubeVideo[]> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return fallbackVideos;
+
+    const xml = await res.text();
+    const parsed: YouTubeVideo[] = [];
+    const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
+    let match: RegExpExecArray | null;
+    while ((match = entryRegex.exec(xml)) !== null && parsed.length < 3) {
+      const block = match[1];
+      const idMatch = block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/);
+      const titleMatch = block.match(/<title>([^<]+)<\/title>/);
+      if (idMatch && titleMatch) {
+        parsed.push({
+          id: idMatch[1].trim(),
+          title: decodeXmlEntities(titleMatch[1].trim()),
+        });
+      }
+    }
+    return parsed.length > 0 ? parsed : fallbackVideos;
+  } catch {
+    return fallbackVideos;
+  }
+}
+
+const videos = await getLatestVideos();
+---
+
+<Reveal as="section" aria-labelledby="youtube-heading" class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="min-w-0 flex-1">
+      <SectionHeading id="youtube-heading" title="Latest on ARGES YT" />
+    </div>
+    <a
+      href={youtubeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="primary-focus text-primary hover:text-foreground inline-flex shrink-0 items-center gap-2 text-sm font-semibold transition-colors"
+    >
+      Lihat Channel
+      <PixelIcon name="arrow-right" class="size-3.5" />
+    </a>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-3">
+    {
+      videos.map((video) => (
+        <PixelPanel
+          as="article"
+          class="group hover:border-primary/40 flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1"
+        >
+          <div
+            class="bg-accent relative aspect-video w-full overflow-hidden"
+            data-yt-lite
+            data-yt-id={video.id}
+            data-yt-title={video.title}
+          >
+            <button
+              type="button"
+              class="primary-focus relative block size-full cursor-pointer text-left"
+              aria-label={`Putar video: ${video.title}`}
+            >
+              <img
+                src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                alt={video.title}
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/15"
+                aria-hidden="true"
+              />
+              <span
+                class="bg-primary text-primary-foreground pointer-events-none absolute top-1/2 left-1/2 flex size-13 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-lg transition-transform duration-200 group-hover:scale-110"
+                aria-hidden="true"
+              >
+                <svg class="ml-0.5 size-5 fill-current" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="flex flex-1 flex-col gap-3 p-5">
+            <h3 class="h3 text-card-foreground line-clamp-2 text-base leading-snug">
+              {video.title}
+            </h3>
+
+            <a
+              href={`https://www.youtube.com/watch?v=${video.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="primary-focus text-muted-foreground hover:text-primary mt-auto inline-flex w-fit items-center gap-1.5 text-xs font-semibold transition-colors"
+            >
+              Tonton di YouTube
+              <PixelIcon name="arrow-right" class="size-3" />
+            </a>
+          </div>
+        </PixelPanel>
+      ))
+    }
+  </div>
+</Reveal>
+
+<script>
+  function initYouTubeLite() {
+    document.querySelectorAll<HTMLElement>("[data-yt-lite]").forEach((box) => {
+      if (box.dataset.ytBound === "true") return;
+      box.dataset.ytBound = "true";
+
+      const btn = box.querySelector("button");
+      if (!btn) return;
+
+      btn.addEventListener("click", () => {
+        const id = box.dataset.ytId;
+        const title = box.dataset.ytTitle ?? "YouTube video";
+        if (!id) return;
+
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+        iframe.title = title;
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.className = "size-full border-0";
+        box.replaceChildren(iframe);
+      });
+    });
+  }
+
+  initYouTubeLite();
+  document.addEventListener("astro:after-swap", initYouTubeLite);
+</script>
