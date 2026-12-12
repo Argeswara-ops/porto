@@ -1,13 +1,12 @@
 ---
 // src/components/Sections/Home/Hero.astro — Cinematic Modern Cozy Hero with editorial portrait.
 import { PixelIcon } from "@components/svg/pixel-icons";
-import { Badge } from "@components/ui/badge";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import portfolioData from "@config/portfolioData.json";
 import { socialHref } from "@config/socialData.json";
 import profileAvatar from "@images/profile-avatar.jpg";
 
-const { tagline, heading, intro } = portfolioData.home;
+const { heading, intro } = portfolioData.home;
 const youtubeUrl = socialHref("youtube");
 ---
 
@@ -30,14 +29,8 @@ const youtubeUrl = socialHref("youtube");
   </div>
 
   <div class="relative grid min-w-0 items-center gap-10 lg:grid-cols-[1.25fr_0.85fr] lg:gap-12">
-    <div class="flex min-w-0 flex-col items-start gap-6">
-      <div class="flex flex-wrap items-center gap-2.5">
-        <Badge pixel variant="success">
-          <span class="bg-success size-1.5 rounded-full" aria-hidden="true"></span>
-          Available for Collaboration
-        </Badge>
-        <Badge pixel variant="muted">{tagline}</Badge>
-      </div>
+    <div class="flex min-w-0 flex-col items-start gap-5">
+      <p class="text-primary text-sm font-medium">Argeswara Pradana Karamullah</p>
 
       <h1 id="hero-heading" class="h1 text-foreground text-balance">
         {heading}
