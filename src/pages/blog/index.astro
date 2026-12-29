@@ -1,24 +1,39 @@
 ---
-// Blog listing (/blog/). Thin route shell: owns BaseLayout + SEO and composes the Figma
-// "blog-listing-page" frame (node 76:4) — the BlogHero panel + the shared CardGrid, fed from the
-// `blog` collection (newest first, drafts dropped). Same `.site-container` shell/rhythm as the other
-// pages. This is the page the header nav's BLOG link points at.
+export const prerender = false;
+
+import type { ContentCardProps } from "@components/Cards/ContentCard.astro";
 import BlogHero from "@components/Sections/Blog/BlogHero.astro";
 import CardGrid from "@components/Sections/Global/CardGrid.astro";
-import siteData from "@config/siteData.json";
-import { getSortedPosts } from "@js/blogData";
-import { toPostCard } from "@js/postCards";
+import { getCmsContent } from "@js/cms/store";
+import { categoryMeta } from "@js/postCards";
 import BaseLayout from "@layouts/BaseLayout.astro";
 
-const cards = (await getSortedPosts()).map(toPostCard);
+const cms = await getCmsContent();
+const cards: ContentCardProps[] = [...cms.posts]
+  .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
+  .map((post) => {
+    const { variant, class: badgeClass } = categoryMeta(post.category);
+    return {
+      href: `/blog/${post.slug}/`,
+      image: post.heroImageUrl,
+      imageAlt: post.heroImageAlt || post.title,
+      badgeLabel: post.category,
+      badgeVariant: variant,
+      badgeClass,
+      title: post.title,
+      description: post.description,
+      cta: "Read",
+    };
+  });
 ---
 
 <BaseLayout
-  title={`Latest Posts — ${siteData.name}`}
-  description="Dev Dispatches — field notes from the code frontier: web operations, vintage architectures, and unconventional full-stack builds, cataloged as retro archive modules."
+  title={`Blog — ${cms.site.name}`}
+  description={`Catatan pengembangan dan artikel terbaru dari ${cms.site.authorName}.`}
+  cms={cms}
 >
   <div class="site-container flex flex-col gap-10 py-8 md:gap-12 md:py-12">
     <BlogHero />
-    <CardGrid headingId="archive-modules-heading" title="Archive Modules" items={cards} />
+    <CardGrid headingId="archive-modules-heading" title="All Posts" items={cards} />
   </div>
 </BaseLayout>

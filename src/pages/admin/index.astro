@@ -89,6 +89,7 @@ const initialJson = JSON.stringify(cms).replaceAll("<", "\\u003c");
             {[
               { id: "profile", label: "Profil & Kontak" },
               { id: "projects", label: "Proyek & Gambar" },
+              { id: "blog", label: "Blog & Artikel" },
               { id: "experience", label: "Pengalaman & Pendidikan" },
               { id: "hki", label: "HKI / Sertifikat" },
               { id: "tech", label: "Tech Stack" },
@@ -120,7 +121,7 @@ const initialJson = JSON.stringify(cms).replaceAll("<", "\\u003c");
 </BaseLayout>
 
 <script>
-  import type { CmsContent, CmsProject } from "@js/cms/types";
+  import type { CmsContent, CmsPost, CmsProject } from "@js/cms/types";
 
   // 1. Login handler
   const loginForm = document.getElementById("admin-login-form") as HTMLFormElement | null;
@@ -465,6 +466,130 @@ const initialJson = JSON.stringify(cms).replaceAll("<", "\\u003c");
           const idx = Number(el.dataset.projDelete);
           if (confirm(`Hapus proyek "${state.projects[idx].title}"?`)) {
             state.projects.splice(idx, 1);
+            render();
+          }
+        });
+      });
+    }
+
+    function renderBlogTab() {
+      const items = (state.posts ?? [])
+        .map(
+          (post, idx) => `
+          <div class="${cardCls()}">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="${esc(post.heroImageUrl)}" alt="" class="border-border h-14 w-24 rounded-xl border object-cover" />
+                <div>
+                  <p class="text-foreground font-semibold">${esc(post.title)}</p>
+                  <p class="text-muted-foreground font-mono text-xs">/blog/${esc(post.slug)}/</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="pixel-btn px-3 py-1.5 text-xs">
+                  Upload Gambar
+                  <input type="file" accept="image/*" data-post-upload="${idx}" class="hidden" />
+                </label>
+                <button type="button" data-post-delete="${idx}" class="border-error/40 text-error hover:bg-error/10 rounded-full border px-3 py-1.5 text-xs font-semibold">
+                  Hapus
+                </button>
+              </div>
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class="flex flex-col gap-1 text-xs font-semibold">Slug URL (tanpa spasi)
+                <input class="${inputCls()}" data-post="${idx}" data-field="slug" value="${esc(post.slug)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Tanggal (YYYY-MM-DD)
+                <input type="date" class="${inputCls()}" data-post="${idx}" data-field="pubDate" value="${esc(post.pubDate)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Judul Artikel
+                <input class="${inputCls()}" data-post="${idx}" data-field="title" value="${esc(post.title)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Kategori (Dev Log / Guide / Tech / Quest)
+                <input class="${inputCls()}" data-post="${idx}" data-field="category" value="${esc(post.category)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Tags (pisahkan koma)
+                <input class="${inputCls()}" data-post="${idx}" data-field="tags" value="${esc(post.tags.join(", "))}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">URL Gambar Hero
+                <input class="${inputCls()}" data-post="${idx}" data-field="heroImageUrl" value="${esc(post.heroImageUrl)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Ringkasan (Kartu)
+                <textarea rows="2" class="${inputCls()}" data-post="${idx}" data-field="description">${esc(post.description)}</textarea>
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Isi Artikel (pisahkan paragraf dengan baris kosong)
+                <textarea rows="5" class="${inputCls()}" data-post="${idx}" data-field="body">${esc(post.body)}</textarea>
+              </label>
+            </div>
+          </div>
+        `,
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="flex justify-end">
+          <button type="button" id="btn-add-post" class="pixel-btn pixel-btn--blue px-5 py-2.5">
+            + Tambah Artikel Blog
+          </button>
+        </div>
+        ${items}
+      `;
+
+      document.getElementById("btn-add-post")?.addEventListener("click", () => {
+        if (!Array.isArray(state.posts)) state.posts = [];
+        const today = new Date().toISOString().slice(0, 10);
+        const n = state.posts.length + 1;
+        const newPost: CmsPost = {
+          slug: `artikel-baru-${n}`,
+          title: `Artikel Baru ${n}`,
+          description: "Ringkasan singkat artikel blog baru.",
+          pubDate: today,
+          category: "Dev Log",
+          tags: ["Web", "Dev"],
+          heroImageUrl: state.projects[0]?.thumbnailUrl ?? state.profile.avatarUrl,
+          heroImageAlt: "Cover artikel blog",
+          body: "Tulis isi artikel blog kamu di sini.\n\nPisahkan paragraf baru dengan baris kosong.",
+        };
+        state.posts.unshift(newPost);
+        render();
+      });
+
+      container.querySelectorAll<HTMLElement>("[data-post]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.dataset.post);
+          const field = el.dataset.field!;
+          const val = (el as HTMLInputElement | HTMLTextAreaElement).value;
+          const post = state.posts[idx];
+          if (field === "tags") {
+            post.tags = val
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          } else {
+            (post as unknown as Record<string, unknown>)[field] = val;
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>("[data-post-upload]").forEach((el) => {
+        el.addEventListener("change", async () => {
+          const idx = Number(el.dataset.postUpload);
+          const file = el.files?.[0];
+          if (!file) return;
+          const url = await uploadImageFile(file);
+          if (url) {
+            state.posts[idx].heroImageUrl = url;
+            render();
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>("[data-post-delete]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = Number(el.dataset.postDelete);
+          if (confirm(`Hapus artikel "${state.posts[idx].title}"?`)) {
+            state.posts.splice(idx, 1);
             render();
           }
         });
@@ -818,6 +943,7 @@ const initialJson = JSON.stringify(cms).replaceAll("<", "\\u003c");
 
       if (activeTab === "profile") renderProfileTab();
       else if (activeTab === "projects") renderProjectsTab();
+      else if (activeTab === "blog") renderBlogTab();
       else if (activeTab === "experience") renderExperienceTab();
       else if (activeTab === "hki") renderHkiTab();
       else if (activeTab === "tech") renderTechTab();

@@ -1,76 +1,58 @@
 ---
-// src/components/Sections/About/Achievements.astro — Figma "Achievements Section" (node 25:124).
-//
-// Real achievements & milestones for Argeswara Pradana Karamullah: 2 DJKI HKI certificates
-// (opening directly to the Google Drive certificate PDFs) + 4 career/project milestones linking
-// to their real /projects/<slug>/ detail pages.
-import { type ContentCardProps } from "@components/Cards/ContentCard.astro";
+// src/components/Sections/About/Achievements.astro — Dynamically synced with CMS HKI & Projects!
+// Updating any project thumbnail in /admin/ automatically updates its thumbnail here too.
+import type { ContentCardProps } from "@components/Cards/ContentCard.astro";
 import CardGrid from "@components/Sections/Global/CardGrid.astro";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
+import { statusMeta } from "@js/projectCards";
 
-import { demoThumbs } from "./demoThumbs";
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
 
-const achievements: readonly ContentCardProps[] = [
-  {
-    ...demoThumbs.retroChat,
-    title: "HKI: Oryza Smart",
-    description:
-      "Surat Pencatatan Ciptaan Program Komputer DJKI (No. 001620511 / EC002026230993) bersama tim Politeknik Negeri Jember.",
-    href: "https://drive.google.com/file/d/1gPTp5LaarU7UOtJTbTCg8rex4rx1C11w/view",
+const bySlug = new Map(cms.projects.map((p) => [p.slug, p]));
+const fallbackImg = cms.projects[0]?.thumbnailUrl ?? cms.profile.avatarUrl;
+
+// 1. HKI certificates — automatically pick matching project image if available
+const hkiCards: ContentCardProps[] = cms.hki.map((cert, idx) => {
+  const lower = cert.title.toLowerCase();
+  const matchedProject =
+    (lower.includes("oryza") ? bySlug.get("oryza-smart") : undefined) ??
+    (lower.includes("siska") ? bySlug.get("siska-app") : undefined) ??
+    cms.projects[idx];
+  return {
+    image: matchedProject?.thumbnailUrl ?? fallbackImg,
+    imageAlt: matchedProject?.thumbnailAlt ?? cert.title,
+    title: `HKI: ${cert.title}`,
+    description: `${cert.type} · No. Pencatatan ${cert.registrationNo} (${cert.applicationNo}).`,
+    href: cert.certificateUrl,
     badgeLabel: "HKI · DJKI",
     badgeVariant: "success",
     cta: "Sertifikat",
-  },
-  {
-    ...demoThumbs.cliQuest,
-    title: "HKI: Aplikasi SISKA",
-    description:
-      "Surat Pencatatan Ciptaan Sistem Informasi Absensi & Kartu Izin Siswa DJKI (No. 001028805 / EC002025188545).",
-    href: "https://drive.google.com/file/d/1WyybzHkF-Zn1XW8fdgI5UACrCO6qHbVp/view",
-    badgeLabel: "HKI · DJKI",
-    badgeVariant: "success",
-    cta: "Sertifikat",
-  },
-  {
-    ...demoThumbs.pixelArt,
-    title: "Frontend Dev @ Kataloque",
-    description:
-      "Mengembangkan antarmuka web modern kataloque.com saat magang di Piramida Teknologi Informasi, Surabaya.",
-    href: "/projects/kataloque/",
-    badgeLabel: "Unlocked",
-    badgeVariant: "primary",
-    cta: "Detail",
-  },
-  {
-    ...demoThumbs.retroDeploy,
-    title: "Fullstack @ Auto Prima Sukses",
-    description:
-      "Merancang dan membangun website serta sistem web Auto Prima Sukses secara end-to-end (frontend hingga backend).",
-    href: "/projects/auto-prima-sukses/",
-    badgeLabel: "Unlocked",
-    badgeVariant: "primary",
-    cta: "Detail",
-  },
-  {
-    ...demoThumbs.floppyDisk,
-    title: "Mobile Dev @ INTARA",
-    description:
-      "Magang Mobile Developer (Flutter & Dart) di PT. Inovasi Utama Nusantara untuk ekosistem oryza.id.",
-    href: "/projects/oryza-smart/",
-    badgeLabel: "Active",
-    badgeVariant: "warning",
-    cta: "Detail",
-  },
-  {
-    ...demoThumbs.cssGrid,
-    title: "Frontend Dev @ INHAFI",
-    description:
-      "Magang Frontend Web Developer jarak jauh di Institut Agama Islam Hasan Jufri, Gresik.",
-    href: "/projects/inhafi-web/",
-    badgeLabel: "Unlocked",
-    badgeVariant: "success",
-    cta: "Detail",
-  },
-];
+  };
+});
+
+// 2. Project milestones — always reflect live project thumbnails & titles from CMS
+const projectCards: ContentCardProps[] = [...cms.projects]
+  .sort((a, b) => a.order - b.order)
+  .slice(0, 4)
+  .map((proj) => {
+    const { label, variant } = statusMeta(proj.status);
+    return {
+      image: proj.thumbnailUrl,
+      imageAlt: proj.thumbnailAlt || proj.title,
+      title: proj.cardTitle || proj.title,
+      description: proj.description,
+      href: `/projects/${proj.slug}/`,
+      badgeLabel: label,
+      badgeVariant: variant,
+      cta: "Detail",
+    };
+  });
+
+const achievements: readonly ContentCardProps[] = [...hkiCards, ...projectCards];
 ---
 
-<CardGrid headingId="achievements-heading" title="Achievements & HKI" items={achievements} />
+<CardGrid headingId="achievements-heading" title="Achievements & Highlights" items={achievements} />

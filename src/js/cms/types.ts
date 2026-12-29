@@ -23,6 +23,18 @@ export interface CmsProject {
   overview: string;
 }
 
+export interface CmsPost {
+  slug: string;
+  title: string;
+  description: string;
+  pubDate: string; // YYYY-MM-DD
+  category: string;
+  tags: string[];
+  heroImageUrl: string;
+  heroImageAlt: string;
+  body: string;
+}
+
 export interface CmsContent {
   site: {
     name: string;
@@ -62,6 +74,7 @@ export interface CmsContent {
   };
   techStack: { label: string; icon: PixelIconName }[];
   projects: CmsProject[];
+  posts: CmsPost[];
   experience: ExperienceItem[];
   education: EducationItem[];
   hki: HkiItem[];

@@ -1,98 +1,106 @@
 ---
-// Blog post detail (/blog/<slug>/). Thin route shell: owns BaseLayout + SEO and composes the Figma
-// "Pixel Quests - Blog Post" frame (node 5:128) via <BlogArticle> + <RelatedPosts>, one instance per
-// collection entry. `getStaticPaths` keys each route on the entry id, and `toPostCard` builds the
-// listing links off the SAME id — so the grid links and the generated routes can never drift. The
-// glob loader gives single-segment ids (`<slug>` for `<slug>/index.mdx`), so a plain `[slug]` fits.
-import BlogArticle from "@components/Sections/Blog/BlogArticle.astro";
-import RelatedPosts from "@components/Sections/Blog/RelatedPosts.astro";
-import siteData from "@config/siteData.json";
+export const prerender = false;
+
+import { PixelIcon } from "@components/svg/pixel-icons";
+import { Badge } from "@components/ui/badge";
+import { PixelPanel } from "@components/ui/pixel-panel";
 import { siteLocale } from "@config/siteSettings.json";
-import { getSortedPosts } from "@js/blogData";
-import { getAdjacentPosts, getRelatedPosts } from "@js/postCards";
+import { getCmsContent } from "@js/cms/store";
+import { categoryMeta } from "@js/postCards";
 import { readingTime } from "@js/readingTime";
-import { getArticleSchema, getBreadcrumbSchema, organizationId } from "@js/schema";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import type { GetStaticPaths } from "astro";
-import { type CollectionEntry, getEntry, render } from "astro:content";
 
-export const getStaticPaths = (async () => {
-  const posts = await getSortedPosts();
-  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry, posts } }));
-}) satisfies GetStaticPaths;
+const cms = await getCmsContent();
+const slug = Astro.params.slug ?? "";
+const post = cms.posts.find((p) => p.slug === slug);
 
-interface Props {
-  entry: CollectionEntry<"blog">;
-  posts: CollectionEntry<"blog">[];
+if (!post) {
+  return Astro.redirect("/blog/", 302);
 }
-const { entry, posts } = Astro.props as Props;
-const { data } = entry;
-const { Content } = await render(entry);
 
-// Byline: resolve the first referenced author (avatar + name), falling back to siteData.
-const authorRef = data.authors[0];
-const authorEntry = authorRef ? await getEntry(authorRef) : undefined;
-const author = {
-  name: authorEntry?.data.name ?? siteData.author.name,
-  avatar: authorEntry?.data.avatar,
-};
-
-const readMinutes = readingTime(entry.body ?? "");
-const dateLabel = data.pubDate
-  .toLocaleDateString(siteLocale, { month: "short", day: "numeric", year: "numeric" })
-  .toUpperCase();
-const dateISO = data.pubDate.toISOString();
-
-const { prev, next } = getAdjacentPosts(posts, entry.id);
-const related = getRelatedPosts(posts, entry.id, 2);
-
-// SEO: BlogPosting + a BreadcrumbList matching the visible breadcrumb (never emit one
-// without the other). Absolute URLs resolve against `site`.
-const canonical = new URL(`/blog/${entry.id}/`, Astro.site).href;
-// author's public URL (the authors collection's authorLink), resolved absolute; publisher points at
-// the same Organization @id BaseHead emits site-wide, so the Article joins that graph by reference.
-const authorUrl = authorEntry ? new URL(authorEntry.data.authorLink, Astro.site).href : undefined;
-const articleSchema = getArticleSchema({
-  headline: data.title,
-  description: data.description,
-  url: canonical,
-  image: new URL(data.heroImage.src, Astro.site).href,
-  datePublished: dateISO,
-  dateModified: data.updatedDate?.toISOString(),
-  authorName: author.name,
-  authorUrl,
-  inLanguage: siteLocale,
-  publisherId: organizationId(canonical),
-});
-const breadcrumbSchema = getBreadcrumbSchema([
-  { name: "Home", url: new URL("/", Astro.site).href },
-  { name: "Blog", url: new URL("/blog/", Astro.site).href },
-  { name: data.title, url: canonical },
-]);
+const { variant, class: badgeClass } = categoryMeta(post.category);
+const parsedDate = new Date(post.pubDate);
+const dateLabel = Number.isNaN(parsedDate.getTime())
+  ? post.pubDate
+  : parsedDate.toLocaleDateString(siteLocale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+const readMinutes = readingTime(post.body);
+const paragraphs = post.body
+  .split(/\n{2,}/)
+  .map((p) => p.trim())
+  .filter(Boolean);
 ---
 
-<BaseLayout
-  title={`${data.title} — ${siteData.name}`}
-  description={data.description}
-  image={data.heroImage}
-  schema={[articleSchema, breadcrumbSchema]}
-  article={{ published: data.pubDate, modified: data.updatedDate, author: author.name }}
->
+<BaseLayout title={`${post.title} — ${cms.site.name}`} description={post.description} cms={cms}>
   <div class="site-container py-8 md:py-12">
-    <div class="mx-auto flex max-w-[800px] flex-col gap-12">
-      <BlogArticle
-        post={data}
-        author={author}
-        dateLabel={dateLabel}
-        dateISO={dateISO}
-        readMinutes={readMinutes}
-        prev={prev}
-        next={next}
+    <article class="mx-auto flex max-w-[820px] flex-col gap-8">
+      <a
+        href="/blog/"
+        class="primary-focus text-muted-foreground hover:text-primary inline-flex w-fit items-center gap-2 text-sm font-medium transition-colors"
       >
-        <Content />
-      </BlogArticle>
+        <PixelIcon name="arrow-left" class="size-3.5" />
+        Kembali ke Blog
+      </a>
 
-      <RelatedPosts posts={related} />
-    </div>
+      <PixelPanel elevated class="flex flex-col gap-5 p-7 sm:p-10">
+        <div class="flex flex-wrap items-center gap-3">
+          <Badge pixel variant={variant} class={badgeClass}>{post.category}</Badge>
+          <span class="text-muted-foreground text-xs font-medium">{dateLabel}</span>
+          <span class="text-muted-foreground text-xs">· {readMinutes} min read</span>
+        </div>
+
+        <h1 class="h1 text-foreground text-balance">{post.title}</h1>
+        <p class="text-muted-foreground text-base leading-relaxed sm:text-lg">
+          {post.description}
+        </p>
+
+        <div class="border-border/70 flex items-center gap-3 border-t pt-4">
+          <img
+            src={cms.profile.avatarUrl}
+            alt={cms.site.authorName}
+            class="border-border size-10 rounded-full border object-cover object-top"
+          />
+          <div>
+            <p class="text-foreground text-sm font-semibold">{cms.site.authorName}</p>
+            <p class="text-muted-foreground text-xs">{cms.profile.role}</p>
+          </div>
+        </div>
+      </PixelPanel>
+
+      {
+        post.heroImageUrl && (
+          <PixelPanel elevated class="overflow-hidden p-0">
+            <div class="bg-accent relative aspect-[16/9] max-h-[460px] w-full overflow-hidden">
+              <img
+                src={post.heroImageUrl}
+                alt={post.heroImageAlt || post.title}
+                loading="eager"
+                decoding="async"
+                class="size-full object-cover"
+              />
+            </div>
+          </PixelPanel>
+        )
+      }
+
+      <PixelPanel class="blog-prose p-7 sm:p-10">
+        {paragraphs.map((para) => <p>{para}</p>)}
+      </PixelPanel>
+
+      {
+        post.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-2">
+            {post.tags.map((tag) => (
+              <li class="bg-muted/80 text-muted-foreground border-border/70 rounded-full border px-3 py-1 text-xs font-medium">
+                #{tag}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </article>
   </div>
 </BaseLayout>

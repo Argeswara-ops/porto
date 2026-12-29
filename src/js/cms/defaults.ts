@@ -297,6 +297,44 @@ export const DEFAULT_CMS_CONTENT: CmsContent = {
         "Selama periode September 2025 – Desember 2025, saya menjalani magang jarak jauh sebagai Frontend Web Developer di Institut Agama Islam Hasan Jufri (INHAFI), Gresik, Jawa Timur.\n\nPeran saya berfokus pada pengembangan sisi frontend web — merancang dan mengimplementasikan tampilan antarmuka yang bersih, responsif, dan terintegrasi baik dengan kebutuhan sistem informasi institusi.",
     },
   ],
+  posts: [
+    {
+      slug: "membangun-oryza-smart-flutter",
+      title: "Membangun Aplikasi Mobile Oryza Smart hingga Tercatat HKI",
+      description:
+        "Pengalaman mengembangkan aplikasi mobile Flutter untuk ekosistem oryza.id di PT. Inovasi Utama Nusantara hingga memperoleh Surat Pencatatan Ciptaan DJKI.",
+      pubDate: "2026-11-20",
+      category: "Dev Log",
+      tags: ["Flutter", "Dart", "HKI", "Mobile"],
+      heroImageUrl: oryzaImg.src,
+      heroImageAlt: "Mockup aplikasi mobile Oryza Smart",
+      body: "Mengembangkan aplikasi mobile Oryza Smart selama magang di PT. Inovasi Utama Nusantara memberikan banyak pelajaran berharga tentang arsitektur Flutter yang bersih dan sinkronisasi API yang stabil.\n\nSelain fokus pada pengalaman pengguna yang cepat di perangkat mobile, kerja sama tim juga membawa karya ini memperoleh pencatatan resmi Hak Kekayaan Intelektual (HKI) Program Komputer dari DJKI Kementerian Hukum RI.",
+    },
+    {
+      slug: "merancang-frontend-modern-kataloque",
+      title: "Merancang Antarmuka Web Katalog yang Cepat & Responsif",
+      description:
+        "Catatan pengembangan frontend web untuk kataloque.com — mulai dari komponen modular, sistem grid, hingga optimasi tampilan mobile.",
+      pubDate: "2026-06-15",
+      category: "Guide",
+      tags: ["Frontend", "TypeScript", "Tailwind"],
+      heroImageUrl: kataloqueImg.src,
+      heroImageAlt: "Antarmuka web katalog Kataloque",
+      body: "Salah satu tantangan utama saat membangun platform katalog web seperti kataloque.com adalah menjaga antarmuka tetap ringan, mudah dipindai, dan nyaman digunakan di berbagai ukuran layar.\n\nDengan memisahkan komponen UI secara modular dan menjaga hierarki tipografi yang jelas, proses pengembangan bersama tim backend berjalan jauh lebih cepat dan rapi.",
+    },
+    {
+      slug: "perjalanan-digitalisasi-siska",
+      title: "Digitalisasi Absensi & Kartu Izin Siswa Lewat Aplikasi SISKA",
+      description:
+        "Bagaimana aplikasi SISKA dirancang untuk menyederhanakan pencatatan kehadiran dan perizinan siswa hingga meraih sertifikat HKI.",
+      pubDate: "2025-11-25",
+      category: "Tech",
+      tags: ["SISKA", "App", "HKI"],
+      heroImageUrl: siskaImg.src,
+      heroImageAlt: "Mockup aplikasi SISKA",
+      body: "Pencatatan izin dan absensi siswa secara manual sering kali menyulitkan rekapitulasi data. Melalui SISKA, alur input dan riwayat izin dibuat terstruktur agar lebih praktis dan transparan.\n\nKarya ini telah tercatat resmi pada DJKI Kementerian Hukum RI dengan Nomor Pencatatan 001028805.",
+    },
+  ],
   experience: portfolioData.experience.map((e) => ({
     ...e,
     skills: [...e.skills],

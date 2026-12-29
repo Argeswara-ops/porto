@@ -76,6 +76,7 @@ export async function getCmsContent(): Promise<CmsContent> {
       },
       techStack: Array.isArray(saved.techStack) ? saved.techStack : DEFAULT_CMS_CONTENT.techStack,
       projects: Array.isArray(saved.projects) ? saved.projects : DEFAULT_CMS_CONTENT.projects,
+      posts: Array.isArray(saved.posts) ? saved.posts : DEFAULT_CMS_CONTENT.posts,
       experience: Array.isArray(saved.experience)
         ? saved.experience
         : DEFAULT_CMS_CONTENT.experience,
