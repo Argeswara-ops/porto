@@ -2,10 +2,14 @@
 // src/components/Sections/About/DevProfile.astro — Cozy modern developer profile & skill bars.
 import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
 import { PixelPanel } from "@components/ui/pixel-panel";
-import portfolioData from "@config/portfolioData.json";
-import avatar from "@images/profile-avatar.jpg";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
-const { role, years, skills } = portfolioData.profile;
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+const { role, years, skills, avatarUrl } = cms.profile;
 const specs = [
   { label: "Role", value: role, valueClass: "text-foreground" },
   { label: "Experience", value: `${years} Years`, valueClass: "text-primary" },
@@ -22,10 +26,8 @@ const bars = skills;
       class="border-border/80 bg-accent size-36 shrink-0 overflow-hidden rounded-3xl border shadow-md sm:size-48"
     >
       <img
-        src={avatar.src}
-        width={avatar.width}
-        height={avatar.height}
-        alt="Foto profil Argeswara Pradana Karamullah"
+        src={avatarUrl}
+        alt={`Foto profil ${cms.site.authorName}`}
         loading="eager"
         decoding="async"
         class="size-full object-cover object-top"

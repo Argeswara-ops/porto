@@ -3,14 +3,19 @@
 import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import { Reveal } from "@components/ui/reveal";
-import portfolioData from "@config/portfolioData.json";
-import avatar from "@images/profile-avatar.jpg";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
-const { shortBio, meta: profileMeta } = portfolioData.profile;
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+
+const { shortBio, location, role, highlight, avatarUrl } = cms.profile;
 const meta = [
-  { label: "Location", value: profileMeta.location },
-  { label: "Role", value: profileMeta.role },
-  { label: "Highlight", value: profileMeta.favorite },
+  { label: "Location", value: location },
+  { label: "Role", value: role },
+  { label: "Highlight", value: highlight },
 ] as const;
 ---
 
@@ -22,10 +27,8 @@ const meta = [
       class="border-border/80 bg-accent size-32 shrink-0 overflow-hidden rounded-3xl border shadow-md sm:size-40"
     >
       <img
-        src={avatar.src}
-        width={avatar.width}
-        height={avatar.height}
-        alt="Foto profil Argeswara Pradana Karamullah"
+        src={avatarUrl}
+        alt={`Foto profil ${cms.site.authorName}`}
         loading="lazy"
         decoding="async"
         class="size-full object-cover object-top"

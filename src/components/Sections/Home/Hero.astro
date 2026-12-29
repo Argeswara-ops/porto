@@ -2,12 +2,15 @@
 // src/components/Sections/Home/Hero.astro — Cinematic Modern Cozy Hero with gentle motion.
 import { PixelIcon } from "@components/svg/pixel-icons";
 import { PixelPanel } from "@components/ui/pixel-panel";
-import portfolioData from "@config/portfolioData.json";
-import { socialHref } from "@config/socialData.json";
-import profileAvatar from "@images/profile-avatar.jpg";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
-const { heading, intro } = portfolioData.home;
-const youtubeUrl = socialHref("youtube");
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+const { heading, intro, portraitCaption } = cms.home;
+const youtubeUrl = cms.site.socials.youtube;
 ---
 
 <PixelPanel
@@ -30,7 +33,7 @@ const youtubeUrl = socialHref("youtube");
 
   <div class="relative grid min-w-0 items-center gap-10 lg:grid-cols-[1.25fr_0.85fr] lg:gap-12">
     <div class="animate-fade-in-up flex min-w-0 flex-col items-start gap-5">
-      <p class="text-primary text-sm font-medium">Argeswara Pradana Karamullah</p>
+      <p class="text-primary text-sm font-medium">{cms.site.authorName}</p>
 
       <h1 id="hero-heading" class="h1 text-foreground text-balance">
         {heading}
@@ -75,10 +78,8 @@ const youtubeUrl = socialHref("youtube");
         class="border-border/80 bg-accent relative aspect-[4/5] overflow-hidden rounded-3xl border shadow-2xl"
       >
         <img
-          src={profileAvatar.src}
-          width={profileAvatar.width}
-          height={profileAvatar.height}
-          alt="Foto profil Argeswara Pradana Karamullah"
+          src={cms.profile.avatarUrl}
+          alt={`Foto profil ${cms.site.authorName}`}
           loading="eager"
           decoding="async"
           class="size-full object-cover object-top transition-transform duration-700 hover:scale-105"
@@ -86,10 +87,8 @@ const youtubeUrl = socialHref("youtube");
         <div
           class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-14 text-white"
         >
-          <p class="font-display text-2xl leading-tight">Argeswara</p>
-          <p class="text-xs font-medium text-white/80">
-            Polije PSDKU 4 Sidoarjo · 2 HKI DJKI · @ArgesYt
-          </p>
+          <p class="font-display text-2xl leading-tight">{cms.site.name}</p>
+          <p class="text-xs font-medium text-white/80">{portraitCaption}</p>
         </div>
       </div>
 

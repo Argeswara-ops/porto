@@ -2,10 +2,16 @@
 // src/components/Sections/Global/FloatingWhatsApp.astro — Animated floating WhatsApp button.
 // Smooth bobbing float + soft pulsing ring + hover tooltip. Respects prefers-reduced-motion.
 import { PixelIcon } from "@components/svg/pixel-icons";
-import siteData from "@config/siteData.json";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
-const whatsappHref = siteData.author.whatsapp ?? "https://wa.me/6287851697466";
-const phoneDisplay = siteData.author.phone ?? "087851697466";
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+
+const whatsappHref = cms.site.whatsapp;
+const phoneDisplay = cms.site.phone;
 ---
 
 <div class="fixed right-5 bottom-5 z-50 sm:right-7 sm:bottom-7">

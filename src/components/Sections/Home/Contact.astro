@@ -9,19 +9,24 @@
 // platform's label, glyph and sameAs derivation.
 // LET'S TALK → /contact/.
 import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
+import type { PixelIconName } from "@components/svg/pixel-icons";
 import { Reveal } from "@components/ui/reveal";
-import portfolioData from "@config/portfolioData.json";
-import siteData from "@config/siteData.json";
-import { socialLink } from "@config/socialData.json";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
 import PixelChip from "./PixelChip.astro";
 
-const socials = [
-  socialLink("youtube"),
-  socialLink("tiktok"),
-  socialLink("instagram"),
-  socialLink("github"),
-  socialLink("linkedin"),
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+
+const socials: readonly { name: PixelIconName; label: string; href: string }[] = [
+  { name: "youtube", label: "YouTube", href: cms.site.socials.youtube },
+  { name: "tiktok", label: "TikTok", href: cms.site.socials.tiktok },
+  { name: "instagram", label: "Instagram", href: cms.site.socials.instagram },
+  { name: "github", label: "GitHub", href: cms.site.socials.github },
+  { name: "linkedin", label: "LinkedIn", href: cms.site.socials.linkedin },
 ];
 ---
 
@@ -29,19 +34,19 @@ const socials = [
   <SectionHeading id="contact-heading" title="Contact" />
 
   <div class="flex flex-col items-center gap-6 text-center">
-    <p class="text-muted-foreground max-w-2xl text-base">{portfolioData.contact.prompt}</p>
+    <p class="text-muted-foreground max-w-2xl text-base">{cms.home.contactPrompt}</p>
 
     <div class="flex flex-wrap justify-center gap-3.5">
       <a
-        href={siteData.author.whatsapp ?? "https://wa.me/6287851697466"}
+        href={cms.site.whatsapp}
         target="_blank"
         rel="noopener noreferrer"
         class="pixel-btn pixel-btn--green px-6 py-3.5"
       >
-        WhatsApp · {siteData.author.phone ?? "087851697466"}
+        WhatsApp · {cms.site.phone}
       </a>
       <a
-        href={`mailto:${siteData.author.email}`}
+        href={`mailto:${cms.site.email}`}
         class="pixel-btn pixel-btn--blue px-6 py-3.5"
       >
         Email Me

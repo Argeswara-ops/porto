@@ -1,7 +1,4 @@
 ---
-// About (/about/). Thin route shell: owns BaseLayout + SEO and composes the Figma "Pixel Quests -
-// About Me" frame (node 5:278) from Sections/About. One shared `.site-container` wraps every section
-// (aligned with the header/footer); `gap-*` gives the vertical rhythm — the same shell as index.astro.
 import Achievements from "@components/Sections/About/Achievements.astro";
 import DevProfile from "@components/Sections/About/DevProfile.astro";
 import Experience from "@components/Sections/About/Experience.astro";
@@ -9,19 +6,24 @@ import Gear from "@components/Sections/About/Gear.astro";
 import Hero from "@components/Sections/About/Hero.astro";
 import SkillTree from "@components/Sections/About/SkillTree.astro";
 import HkiSection from "@components/Sections/Global/HkiSection.astro";
-import siteData from "@config/siteData.json";
+import { getCmsContent } from "@js/cms/store";
 import BaseLayout from "@layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+const cms = await getCmsContent();
 ---
 
 <BaseLayout
-  title={`About — ${siteData.name}`}
-  description="Profil Argeswara Pradana Karamullah: pengalaman magang & proyek (INTARA, Piramida Teknologi Informasi, INHAFI, Auto Prima Sukses), pendidikan Politeknik Negeri Jember, dan 2 HKI terdaftar DJKI."
+  title={`About — ${cms.site.name}`}
+  description={cms.site.description}
+  cms={cms}
 >
   <div class="site-container flex flex-col gap-10 py-8 md:gap-12 md:py-12">
-    <Hero />
-    <DevProfile />
-    <Experience />
-    <HkiSection />
+    <Hero cms={cms} />
+    <DevProfile cms={cms} />
+    <Experience cms={cms} />
+    <HkiSection cms={cms} />
     <SkillTree />
     <Achievements />
     <Gear />

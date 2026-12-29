@@ -10,6 +10,7 @@ import FloatingWhatsApp from "@components/Sections/Global/FloatingWhatsApp.astro
 import Footer from "@components/Sections/Global/Footer.astro";
 import Header from "@components/Sections/Global/Header.astro";
 import { siteLang } from "@config/siteSettings.json";
+import type { CmsContent } from "@js/cms/types";
 import { type SeoProps } from "@js/schema";
 import BaseHead from "@layouts/BaseHead.astro";
 
@@ -19,9 +20,10 @@ interface Props extends SeoProps {
   description: string;
   image?: ImageMetadata;
   noindex?: boolean;
+  cms?: CmsContent;
 }
 
-const { title, description, image, noindex = false, schema, article } = Astro.props as Props;
+const { title, description, image, noindex = false, schema, article, cms } = Astro.props as Props;
 ---
 
 <!doctype html>
@@ -37,11 +39,11 @@ const { title, description, image, noindex = false, schema, article } = Astro.pr
     />
   </head>
   <body class="flex min-h-[100lvh] flex-col overflow-x-clip">
-    <Header />
+    <Header cms={cms} />
     <main class="flex-1 overflow-x-clip">
       <slot />
     </main>
-    <Footer />
-    <FloatingWhatsApp />
+    <Footer cms={cms} />
+    <FloatingWhatsApp cms={cms} />
   </body>
 </html>

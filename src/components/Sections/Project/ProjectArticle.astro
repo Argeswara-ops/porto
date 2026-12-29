@@ -3,11 +3,11 @@
 import { PixelIcon } from "@components/svg/pixel-icons";
 import { Badge } from "@components/ui/badge";
 import { PixelPanel } from "@components/ui/pixel-panel";
+import type { CmsProject } from "@js/cms/types";
 import { statusMeta } from "@js/projectCards";
-import type { CollectionEntry } from "astro:content";
 
 interface Props {
-  project: CollectionEntry<"projects">["data"];
+  project: Omit<CmsProject, "slug" | "order" | "thumbnailUrl" | "thumbnailAlt" | "tech" | "overview">;
 }
 const { project } = Astro.props as Props;
 const {

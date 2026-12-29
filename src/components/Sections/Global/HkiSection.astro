@@ -5,9 +5,14 @@ import { PixelIcon } from "@components/svg/pixel-icons";
 import { Badge } from "@components/ui/badge";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import { Reveal } from "@components/ui/reveal";
-import portfolioData from "@config/portfolioData.json";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
-const certificates = portfolioData.hki;
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+const certificates = cms.hki;
 ---
 
 <Reveal as="section" aria-labelledby="hki-heading" class="flex flex-col gap-6">

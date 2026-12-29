@@ -7,7 +7,7 @@ import PixelCardLink from "./PixelCardLink.astro";
 
 export interface ContentCardProps {
   href: string;
-  image: ImageMetadata;
+  image: ImageMetadata | string;
   imageAlt: string;
   badgeLabel: string;
   badgeVariant?: BadgeVariant;

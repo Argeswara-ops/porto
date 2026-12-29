@@ -5,9 +5,15 @@ import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
 import { PixelIcon } from "@components/svg/pixel-icons";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import { Reveal } from "@components/ui/reveal";
-import { socialHref } from "@config/socialData.json";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
-const tiktokUrl = socialHref("tiktok");
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+const tiktokUsername = cms.media.tiktokUsername.replace(/^@/, "");
+const tiktokUrl = cms.site.socials.tiktok;
 ---
 
 <Reveal as="section" aria-labelledby="tiktok-heading" class="flex flex-col gap-6">
@@ -22,7 +28,7 @@ const tiktokUrl = socialHref("tiktok");
       class="primary-focus text-primary hover:text-foreground inline-flex shrink-0 items-center gap-2 text-sm font-semibold transition-colors"
     >
       <PixelIcon name="tiktok" class="size-4" />
-      @gustavogaming2
+      @{tiktokUsername}
       <PixelIcon name="arrow-right" class="size-3.5" />
     </a>
   </div>
@@ -31,8 +37,8 @@ const tiktokUrl = socialHref("tiktok");
     <div class="flex w-full justify-center" data-tiktok-embed-wrapper>
       <blockquote
         class="tiktok-embed"
-        cite="https://www.tiktok.com/@gustavogaming2"
-        data-unique-id="gustavogaming2"
+        cite={`https://www.tiktok.com/@${tiktokUsername}`}
+        data-unique-id={tiktokUsername}
         data-embed-type="creator"
         style="max-width: 780px; min-width: 288px; width: 100%; margin: 0;"
       >
@@ -40,9 +46,9 @@ const tiktokUrl = socialHref("tiktok");
           <a
             target="_blank"
             rel="noopener noreferrer"
-            href="https://www.tiktok.com/@gustavogaming2?refer=creator_embed"
+            href={`https://www.tiktok.com/@${tiktokUsername}?refer=creator_embed`}
           >
-            @gustavogaming2
+            @{tiktokUsername}
           </a>
         </section>
       </blockquote>

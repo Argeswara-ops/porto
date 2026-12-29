@@ -1,0 +1,867 @@
+---
+export const prerender = false;
+
+import { PixelPanel } from "@components/ui/pixel-panel";
+import { isAdminAuthenticated } from "@js/cms/auth";
+import { getCmsContent } from "@js/cms/store";
+import BaseLayout from "@layouts/BaseLayout.astro";
+
+const authed = await isAdminAuthenticated(Astro.cookies);
+const cms = await getCmsContent();
+const initialJson = JSON.stringify(cms).replaceAll("<", "\\u003c");
+---
+
+<BaseLayout
+  title={`Admin CMS — ${cms.site.name}`}
+  description="Dashboard CRUD untuk mengelola seluruh konten dan gambar portfolio."
+  noindex
+  cms={cms}
+>
+  <div class="site-container flex flex-col gap-8 py-8 md:py-12">
+    {
+      !authed ? (
+        <PixelPanel elevated class="mx-auto flex w-full max-w-md flex-col gap-6 p-7 sm:p-9">
+          <div class="flex flex-col gap-2">
+            <p class="text-primary text-xs font-semibold tracking-wider uppercase">
+              Portfolio CMS
+            </p>
+            <h1 class="h2 text-foreground">Login Admin</h1>
+            <p class="text-muted-foreground text-sm">
+              Masuk untuk mengedit profil, foto, proyek, pengalaman, HKI, tech stack, dan media.
+            </p>
+          </div>
+
+          <form id="admin-login-form" class="flex flex-col gap-4">
+            <label class="flex flex-col gap-1.5 text-sm font-medium">
+              <span class="text-foreground">Password Admin</span>
+              <input
+                type="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="Masukkan password admin..."
+                class="bg-input border-border text-foreground focus:border-primary rounded-xl border px-4 py-3 text-sm outline-none"
+              />
+            </label>
+            <p id="login-error" class="text-error hidden text-xs font-medium" role="alert" />
+            <button type="submit" class="pixel-btn pixel-btn--blue w-full py-3.5">
+              Masuk Dashboard
+            </button>
+          </form>
+        </PixelPanel>
+      ) : (
+        <div id="cms-app" class="flex flex-col gap-6">
+          <!-- Top Bar -->
+          <PixelPanel
+            elevated
+            class="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6"
+          >
+            <div>
+              <p class="text-primary text-xs font-semibold tracking-wider uppercase">
+                Live Cloudflare KV CMS
+              </p>
+              <h1 class="h2 text-foreground">Admin Portfolio</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="btn-save-all" class="pixel-btn pixel-btn--green px-5 py-2.5">
+                Simpan Perubahan
+              </button>
+              <a href="/" target="_blank" class="pixel-btn px-4 py-2.5">
+                Lihat Web
+              </a>
+              <button type="button" id="btn-reset" class="pixel-btn px-4 py-2.5 text-xs">
+                Reset Default
+              </button>
+              <button type="button" id="btn-logout" class="pixel-btn px-4 py-2.5 text-xs">
+                Logout
+              </button>
+            </div>
+          </PixelPanel>
+
+          <div
+            id="cms-toast"
+            class="border-success/40 bg-success/15 text-success hidden rounded-2xl border px-5 py-3 text-sm font-medium"
+            role="status"
+          />
+
+          <!-- Navigation Tabs -->
+          <div class="flex flex-wrap gap-2" role="tablist">
+            {[
+              { id: "profile", label: "Profil & Kontak" },
+              { id: "projects", label: "Proyek & Gambar" },
+              { id: "experience", label: "Pengalaman & Pendidikan" },
+              { id: "hki", label: "HKI / Sertifikat" },
+              { id: "tech", label: "Tech Stack" },
+              { id: "media", label: "YouTube & TikTok" },
+            ].map((t, i) => (
+              <button
+                type="button"
+                data-tab={t.id}
+                class:list={[
+                  "cms-tab rounded-full border px-4 py-2 text-sm font-semibold transition-all",
+                  i === 0
+                    ? "bg-primary text-primary-foreground border-transparent"
+                    : "bg-card border-border text-muted-foreground hover:text-foreground",
+                ]}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <!-- Dynamic Tab Content Container -->
+          <div id="cms-panel-container" class="flex flex-col gap-6" />
+
+          <script is:inline type="application/json" id="cms-initial-data" set:html={initialJson} />
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import type { CmsContent, CmsProject } from "@js/cms/types";
+
+  // 1. Login handler
+  const loginForm = document.getElementById("admin-login-form") as HTMLFormElement | null;
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error")!;
+      errEl.classList.add("hidden");
+      const fd = new FormData(loginForm);
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: String(fd.get("password") ?? "") }),
+      });
+      const data = (await res.json()) as { ok: boolean; error?: string };
+      if (data.ok) {
+        window.location.reload();
+      } else {
+        errEl.textContent = data.error ?? "Login gagal.";
+        errEl.classList.remove("hidden");
+      }
+    });
+  }
+
+  // 2. Dashboard CRUD controller
+  const appEl = document.getElementById("cms-app");
+  const initialDataEl = document.getElementById("cms-initial-data");
+  if (appEl && initialDataEl) {
+    let state: CmsContent = JSON.parse(initialDataEl.textContent || "{}");
+    let activeTab = "profile";
+
+    const container = document.getElementById("cms-panel-container")!;
+    const toastEl = document.getElementById("cms-toast")!;
+
+    const ICON_OPTIONS = [
+      "flash",
+      "code",
+      "type",
+      "component",
+      "meteor",
+      "globe",
+      "server",
+      "package",
+      "git-branch",
+    ];
+
+    function showToast(msg: string, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      toastEl.className = isError
+        ? "border-error/40 bg-error/15 text-error rounded-2xl border px-5 py-3 text-sm font-medium"
+        : "border-success/40 bg-success/15 text-success rounded-2xl border px-5 py-3 text-sm font-medium";
+      setTimeout(() => toastEl.classList.add("hidden"), 4500);
+    }
+
+    function esc(v: unknown): string {
+      return String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function uploadImageFile(file: File): Promise<string | null> {
+      const fd = new FormData();
+      fd.append("file", file);
+      showToast("Mengunggah gambar...");
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data = (await res.json()) as { ok: boolean; url?: string; error?: string };
+      if (!data.ok || !data.url) {
+        showToast(data.error ?? "Gagal mengunggah gambar.", true);
+        return null;
+      }
+      showToast("Gambar berhasil diunggah! Jangan lupa klik Simpan Perubahan.");
+      return data.url;
+    }
+
+    function inputCls() {
+      return "bg-input border-border text-foreground focus:border-primary w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none";
+    }
+
+    function cardCls() {
+      return "bg-card/85 border-border rounded-2xl border p-6 shadow-sm flex flex-col gap-5";
+    }
+
+    function renderProfileTab() {
+      const s = state.site;
+      const p = state.profile;
+      const h = state.home;
+      container.innerHTML = `
+        <div class="${cardCls()}">
+          <h2 class="h3 text-foreground">Foto Profil & Identitas</h2>
+          <div class="flex flex-wrap items-center gap-5">
+            <img src="${esc(p.avatarUrl)}" alt="Preview avatar" class="border-border size-24 rounded-2xl border object-cover object-top" />
+            <div class="flex flex-col gap-2">
+              <label class="pixel-btn px-4 py-2 text-xs">
+                Upload Foto Profil Baru
+                <input type="file" accept="image/*" id="upload-avatar" class="hidden" />
+              </label>
+              <span class="text-muted-foreground text-xs">JPG/PNG/WebP maks 4 MB</span>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="flex flex-col gap-1 text-xs font-semibold">Nama Brand / Pendek
+              <input class="${inputCls()}" data-bind="site.name" value="${esc(s.name)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Nama Lengkap
+              <input class="${inputCls()}" data-bind="site.authorName" value="${esc(s.authorName)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">SEO Title
+              <input class="${inputCls()}" data-bind="site.title" value="${esc(s.title)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Headline Hero (Home)
+              <input class="${inputCls()}" data-bind="home.heading" value="${esc(h.heading)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Intro Hero (Home)
+              <textarea rows="2" class="${inputCls()}" data-bind="home.intro">${esc(h.intro)}</textarea>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Caption Potret Hero
+              <input class="${inputCls()}" data-bind="home.portraitCaption" value="${esc(h.portraitCaption)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Role Utama
+              <input class="${inputCls()}" data-bind="profile.role" value="${esc(p.role)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Lokasi
+              <input class="${inputCls()}" data-bind="profile.location" value="${esc(p.location)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Highlight (Kampus / Channel)
+              <input class="${inputCls()}" data-bind="profile.highlight" value="${esc(p.highlight)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Short Bio (Home About)
+              <textarea rows="2" class="${inputCls()}" data-bind="profile.shortBio">${esc(p.shortBio)}</textarea>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Bio Lengkap About (pisahkan paragraf dengan baris kosong)
+              <textarea rows="4" class="${inputCls()}" id="profile-bio-text">${esc(p.bio.join("\n\n"))}</textarea>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Pesan Ajakan Contact
+              <textarea rows="2" class="${inputCls()}" data-bind="home.contactPrompt">${esc(h.contactPrompt)}</textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="${cardCls()}">
+          <h2 class="h3 text-foreground">Kontak & Sosial Media</h2>
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="flex flex-col gap-1 text-xs font-semibold">Email
+              <input class="${inputCls()}" data-bind="site.email" value="${esc(s.email)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">No. Telepon
+              <input class="${inputCls()}" data-bind="site.phone" value="${esc(s.phone)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Link WhatsApp (wa.me/...)
+              <input class="${inputCls()}" data-bind="site.whatsapp" value="${esc(s.whatsapp)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">YouTube URL
+              <input class="${inputCls()}" data-bind="site.socials.youtube" value="${esc(s.socials.youtube)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">TikTok URL
+              <input class="${inputCls()}" data-bind="site.socials.tiktok" value="${esc(s.socials.tiktok)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Instagram URL
+              <input class="${inputCls()}" data-bind="site.socials.instagram" value="${esc(s.socials.instagram)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">GitHub URL
+              <input class="${inputCls()}" data-bind="site.socials.github" value="${esc(s.socials.github)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">LinkedIn URL
+              <input class="${inputCls()}" data-bind="site.socials.linkedin" value="${esc(s.socials.linkedin)}" />
+            </label>
+          </div>
+        </div>
+      `;
+
+      // Bind simple inputs
+      container.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-bind]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const keys = el.dataset.bind!.split(".");
+          let cur: Record<string, unknown> = state as unknown as Record<string, unknown>;
+          for (let i = 0; i < keys.length - 1; i++) {
+            cur = cur[keys[i]] as Record<string, unknown>;
+          }
+          cur[keys[keys.length - 1]] = el.value;
+        });
+      });
+
+      document.getElementById("profile-bio-text")?.addEventListener("input", (e) => {
+        const val = (e.target as HTMLTextAreaElement).value;
+        state.profile.bio = val
+          .split(/\n{2,}/)
+          .map((x) => x.trim())
+          .filter(Boolean);
+      });
+
+      document.getElementById("upload-avatar")?.addEventListener("change", async (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        const url = await uploadImageFile(file);
+        if (url) {
+          state.profile.avatarUrl = url;
+          render();
+        }
+      });
+    }
+
+    function renderProjectsTab() {
+      const items = state.projects
+        .map(
+          (proj, idx) => `
+          <div class="${cardCls()}">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="${esc(proj.thumbnailUrl)}" alt="" class="border-border h-14 w-24 rounded-xl border object-cover" />
+                <div>
+                  <p class="text-foreground font-semibold">${esc(proj.cardTitle || proj.title)}</p>
+                  <p class="text-muted-foreground font-mono text-xs">/projects/${esc(proj.slug)}/</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="pixel-btn px-3 py-1.5 text-xs">
+                  Upload Gambar
+                  <input type="file" accept="image/*" data-proj-upload="${idx}" class="hidden" />
+                </label>
+                <button type="button" data-proj-delete="${idx}" class="border-error/40 text-error hover:bg-error/10 rounded-full border px-3 py-1.5 text-xs font-semibold">
+                  Hapus
+                </button>
+              </div>
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class="flex flex-col gap-1 text-xs font-semibold">Slug URL (tanpa spasi)
+                <input class="${inputCls()}" data-proj="${idx}" data-field="slug" value="${esc(proj.slug)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Urutan Tampil (Order)
+                <input type="number" class="${inputCls()}" data-proj="${idx}" data-field="order" value="${proj.order}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Judul Lengkap
+                <input class="${inputCls()}" data-proj="${idx}" data-field="title" value="${esc(proj.title)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Judul Kartu (Singkat)
+                <input class="${inputCls()}" data-proj="${idx}" data-field="cardTitle" value="${esc(proj.cardTitle ?? "")}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Status
+                <select class="${inputCls()}" data-proj="${idx}" data-field="status">
+                  <option value="complete" ${proj.status === "complete" ? "selected" : ""}>Complete</option>
+                  <option value="in-progress" ${proj.status === "in-progress" ? "selected" : ""}>In Progress</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Tech Tags (pisahkan koma)
+                <input class="${inputCls()}" data-proj="${idx}" data-field="tech" value="${esc(proj.tech.join(", "))}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Live Website URL (opsional)
+                <input class="${inputCls()}" data-proj="${idx}" data-field="liveUrl" value="${esc(proj.liveUrl ?? "")}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Link Sertifikat HKI (opsional)
+                <input class="${inputCls()}" data-proj="${idx}" data-field="hkiUrl" value="${esc(proj.hkiUrl ?? "")}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">URL Gambar Thumbnail
+                <input class="${inputCls()}" data-proj="${idx}" data-field="thumbnailUrl" value="${esc(proj.thumbnailUrl)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Deskripsi Singkat (Kartu)
+                <textarea rows="2" class="${inputCls()}" data-proj="${idx}" data-field="description">${esc(proj.description)}</textarea>
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Overview Lengkap (Halaman Detail)
+                <textarea rows="3" class="${inputCls()}" data-proj="${idx}" data-field="overview">${esc(proj.overview)}</textarea>
+              </label>
+            </div>
+          </div>
+        `,
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="flex justify-end">
+          <button type="button" id="btn-add-project" class="pixel-btn pixel-btn--blue px-5 py-2.5">
+            + Tambah Proyek Baru
+          </button>
+        </div>
+        ${items}
+      `;
+
+      document.getElementById("btn-add-project")?.addEventListener("click", () => {
+        const nextNum = state.projects.length + 1;
+        const newProj: CmsProject = {
+          slug: `proyek-baru-${nextNum}`,
+          title: `Proyek Baru ${nextNum}`,
+          cardTitle: `Proyek Baru ${nextNum}`,
+          description: "Deskripsi singkat proyek baru.",
+          tagline: "Ringkasan proyek baru yang dibangun dengan teknologi modern.",
+          status: "complete",
+          moduleId: `#0${nextNum}_NEW`,
+          order: nextNum,
+          thumbnailUrl: state.projects[0]?.thumbnailUrl ?? state.profile.avatarUrl,
+          thumbnailAlt: "Thumbnail proyek",
+          tech: ["Web", "TypeScript"],
+          specs: [{ label: "Peran", value: "Developer" }],
+          features: [{ lead: "Fitur Utama", text: "Penjelasan fitur utama proyek ini." }],
+          archCaption: "[Modern Web Architecture]",
+          challenge: { title: "Tantangan", body: "Tantangan utama proyek ini." },
+          solution: { title: "Solusi", body: "Solusi yang diterapkan." },
+          overview: "Penjelasan lengkap proyek baru.",
+        };
+        state.projects.unshift(newProj);
+        render();
+      });
+
+      container.querySelectorAll<HTMLElement>("[data-proj]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.dataset.proj);
+          const field = el.dataset.field!;
+          const val = (el as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
+          const proj = state.projects[idx];
+          if (field === "order") proj.order = Number(val) || 1;
+          else if (field === "tech")
+            proj.tech = val
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          else if (field === "liveUrl" || field === "hkiUrl") {
+            proj[field] = val.trim() || undefined;
+          } else {
+            (proj as unknown as Record<string, unknown>)[field] = val;
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>("[data-proj-upload]").forEach((el) => {
+        el.addEventListener("change", async () => {
+          const idx = Number(el.dataset.projUpload);
+          const file = el.files?.[0];
+          if (!file) return;
+          const url = await uploadImageFile(file);
+          if (url) {
+            state.projects[idx].thumbnailUrl = url;
+            render();
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>("[data-proj-delete]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = Number(el.dataset.projDelete);
+          if (confirm(`Hapus proyek "${state.projects[idx].title}"?`)) {
+            state.projects.splice(idx, 1);
+            render();
+          }
+        });
+      });
+    }
+
+    function renderExperienceTab() {
+      const expHtml = state.experience
+        .map(
+          (exp, idx) => `
+          <div class="${cardCls()}">
+            <div class="flex items-center justify-between">
+              <h3 class="h3 text-foreground">${esc(exp.role)} — ${esc(exp.company)}</h3>
+              <button type="button" data-exp-del="${idx}" class="border-error/40 text-error rounded-full border px-3 py-1 text-xs font-semibold">Hapus</button>
+            </div>
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class="flex flex-col gap-1 text-xs font-semibold">Peran / Role
+                <input class="${inputCls()}" data-exp="${idx}" data-field="role" value="${esc(exp.role)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Perusahaan / Instansi
+                <input class="${inputCls()}" data-exp="${idx}" data-field="company" value="${esc(exp.company)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Periode
+                <input class="${inputCls()}" data-exp="${idx}" data-field="period" value="${esc(exp.period)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Tipe (Magang / Proyek / dll)
+                <input class="${inputCls()}" data-exp="${idx}" data-field="type" value="${esc(exp.type)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Lokasi
+                <input class="${inputCls()}" data-exp="${idx}" data-field="location" value="${esc(exp.location)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Skills (pisahkan koma)
+                <input class="${inputCls()}" data-exp="${idx}" data-field="skills" value="${esc(exp.skills.join(", "))}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Label Produk (opsional)
+                <input class="${inputCls()}" data-exp="${idx}" data-field="productLabel" value="${esc(exp.product?.label ?? "")}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">URL Produk (opsional)
+                <input class="${inputCls()}" data-exp="${idx}" data-field="productUrl" value="${esc(exp.product?.url ?? "")}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Ringkasan
+                <textarea rows="2" class="${inputCls()}" data-exp="${idx}" data-field="summary">${esc(exp.summary)}</textarea>
+              </label>
+            </div>
+          </div>
+        `,
+        )
+        .join("");
+
+      const eduHtml = state.education
+        .map(
+          (edu, idx) => `
+          <div class="${cardCls()}">
+            <div class="flex items-center justify-between">
+              <h3 class="h3 text-foreground">${esc(edu.institution)}</h3>
+              <button type="button" data-edu-del="${idx}" class="border-error/40 text-error rounded-full border px-3 py-1 text-xs font-semibold">Hapus</button>
+            </div>
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class="flex flex-col gap-1 text-xs font-semibold">Institusi
+                <input class="${inputCls()}" data-edu="${idx}" data-field="institution" value="${esc(edu.institution)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Jurusan
+                <input class="${inputCls()}" data-edu="${idx}" data-field="major" value="${esc(edu.major)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Periode
+                <input class="${inputCls()}" data-edu="${idx}" data-field="period" value="${esc(edu.period)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Lokasi
+                <input class="${inputCls()}" data-edu="${idx}" data-field="location" value="${esc(edu.location)}" />
+              </label>
+            </div>
+          </div>
+        `,
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" id="btn-add-exp" class="pixel-btn pixel-btn--blue px-4 py-2">+ Tambah Pengalaman</button>
+          <button type="button" id="btn-add-edu" class="pixel-btn px-4 py-2">+ Tambah Pendidikan</button>
+        </div>
+        <h2 class="h3 text-foreground">Pengalaman</h2>
+        ${expHtml}
+        <h2 class="h3 text-foreground pt-2">Pendidikan</h2>
+        ${eduHtml}
+      `;
+
+      document.getElementById("btn-add-exp")?.addEventListener("click", () => {
+        state.experience.unshift({
+          role: "Developer",
+          company: "Nama Perusahaan",
+          type: "Proyek / Magang",
+          period: "2026",
+          location: "Sidoarjo, Jawa Timur",
+          summary: "Deskripsi kontribusi.",
+          skills: ["Web"],
+        });
+        render();
+      });
+
+      document.getElementById("btn-add-edu")?.addEventListener("click", () => {
+        state.education.push({
+          institution: "Nama Kampus / Sekolah",
+          major: "Jurusan",
+          period: "2024 – 2028",
+          location: "Sidoarjo, Jawa Timur",
+        });
+        render();
+      });
+
+      container.querySelectorAll<HTMLElement>("[data-exp]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.dataset.exp);
+          const field = el.dataset.field!;
+          const val = (el as HTMLInputElement | HTMLTextAreaElement).value;
+          const item = state.experience[idx];
+          if (field === "skills") {
+            item.skills = val
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          } else if (field === "productLabel") {
+            item.product = val.trim() ? { label: val.trim(), url: item.product?.url } : undefined;
+          } else if (field === "productUrl") {
+            if (val.trim()) {
+              item.product = { label: item.product?.label || val.trim(), url: val.trim() };
+            } else if (item.product) {
+              item.product = { label: item.product.label };
+            }
+          } else {
+            (item as unknown as Record<string, unknown>)[field] = val;
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLElement>("[data-edu]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.dataset.edu);
+          const field = el.dataset.field!;
+          const val = (el as HTMLInputElement).value;
+          (state.education[idx] as unknown as Record<string, unknown>)[field] = val;
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>("[data-exp-del]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.experience.splice(Number(el.dataset.expDel), 1);
+          render();
+        });
+      });
+      container.querySelectorAll<HTMLButtonElement>("[data-edu-del]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.education.splice(Number(el.dataset.eduDel), 1);
+          render();
+        });
+      });
+    }
+
+    function renderHkiTab() {
+      const hkiHtml = state.hki
+        .map(
+          (item, idx) => `
+          <div class="${cardCls()}">
+            <div class="flex items-center justify-between">
+              <h3 class="h3 text-foreground">${esc(item.title)}</h3>
+              <button type="button" data-hki-del="${idx}" class="border-error/40 text-error rounded-full border px-3 py-1 text-xs font-semibold">Hapus</button>
+            </div>
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class="flex flex-col gap-1 text-xs font-semibold">Judul Ciptaan
+                <input class="${inputCls()}" data-hki="${idx}" data-field="title" value="${esc(item.title)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Jenis Ciptaan
+                <input class="${inputCls()}" data-hki="${idx}" data-field="type" value="${esc(item.type)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">No. Permohonan
+                <input class="${inputCls()}" data-hki="${idx}" data-field="applicationNo" value="${esc(item.applicationNo)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">No. Pencatatan
+                <input class="${inputCls()}" data-hki="${idx}" data-field="registrationNo" value="${esc(item.registrationNo)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Tanggal
+                <input class="${inputCls()}" data-hki="${idx}" data-field="date" value="${esc(item.date)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold">Pemegang Hak Cipta
+                <input class="${inputCls()}" data-hki="${idx}" data-field="holder" value="${esc(item.holder)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Link Sertifikat (Google Drive / PDF)
+                <input class="${inputCls()}" data-hki="${idx}" data-field="certificateUrl" value="${esc(item.certificateUrl)}" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-semibold md:col-span-2">Ringkasan
+                <textarea rows="2" class="${inputCls()}" data-hki="${idx}" data-field="summary">${esc(item.summary)}</textarea>
+              </label>
+            </div>
+          </div>
+        `,
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="flex justify-end">
+          <button type="button" id="btn-add-hki" class="pixel-btn pixel-btn--blue px-5 py-2.5">+ Tambah HKI / Sertifikat</button>
+        </div>
+        ${hkiHtml}
+      `;
+
+      document.getElementById("btn-add-hki")?.addEventListener("click", () => {
+        state.hki.unshift({
+          title: "Judul Ciptaan Baru",
+          type: "Program Komputer",
+          applicationNo: "EC00...",
+          registrationNo: "00...",
+          date: "2026",
+          holder: "Politeknik Negeri Jember",
+          certificateUrl: "https://drive.google.com/",
+          summary: "Deskripsi sertifikat HKI.",
+        });
+        render();
+      });
+
+      container.querySelectorAll<HTMLElement>("[data-hki]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.dataset.hki);
+          const field = el.dataset.field!;
+          (state.hki[idx] as unknown as Record<string, unknown>)[field] = (
+            el as HTMLInputElement | HTMLTextAreaElement
+          ).value;
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>("[data-hki-del]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.hki.splice(Number(el.dataset.hkiDel), 1);
+          render();
+        });
+      });
+    }
+
+    function renderTechTab() {
+      const rows = state.techStack
+        .map(
+          (t, idx) => `
+          <div class="grid items-center gap-3 sm:grid-cols-[1fr_180px_auto]">
+            <input class="${inputCls()}" data-tech="${idx}" data-field="label" value="${esc(t.label)}" />
+            <select class="${inputCls()}" data-tech="${idx}" data-field="icon">
+              ${ICON_OPTIONS.map((ic) => `<option value="${ic}" ${t.icon === ic ? "selected" : ""}>${ic}</option>`).join("")}
+            </select>
+            <button type="button" data-tech-del="${idx}" class="border-error/40 text-error rounded-full border px-3 py-2 text-xs font-semibold">Hapus</button>
+          </div>
+        `,
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="${cardCls()}">
+          <div class="flex items-center justify-between">
+            <h2 class="h3 text-foreground">Tech Stack Marquee</h2>
+            <button type="button" id="btn-add-tech" class="pixel-btn pixel-btn--blue px-4 py-2 text-xs">+ Tambah Tech</button>
+          </div>
+          <div class="flex flex-col gap-3">${rows}</div>
+        </div>
+      `;
+
+      document.getElementById("btn-add-tech")?.addEventListener("click", () => {
+        state.techStack.push({ label: "New Tech", icon: "code" });
+        render();
+      });
+
+      container.querySelectorAll<HTMLElement>("[data-tech]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.dataset.tech);
+          const field = el.dataset.field!;
+          (state.techStack[idx] as unknown as Record<string, unknown>)[field] = (
+            el as HTMLInputElement | HTMLSelectElement
+          ).value;
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>("[data-tech-del]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.techStack.splice(Number(el.dataset.techDel), 1);
+          render();
+        });
+      });
+    }
+
+    function renderMediaTab() {
+      const ytRows = state.media.youtubeVideos
+        .map(
+          (v, idx) => `
+          <div class="grid items-center gap-3 sm:grid-cols-[180px_1fr_auto]">
+            <input class="${inputCls()} font-mono" placeholder="Video ID" data-yt="${idx}" data-field="id" value="${esc(v.id)}" />
+            <input class="${inputCls()}" placeholder="Judul video" data-yt="${idx}" data-field="title" value="${esc(v.title)}" />
+            <button type="button" data-yt-del="${idx}" class="border-error/40 text-error rounded-full border px-3 py-2 text-xs font-semibold">Hapus</button>
+          </div>
+        `,
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="${cardCls()}">
+          <h2 class="h3 text-foreground">YouTube & TikTok</h2>
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="flex flex-col gap-1 text-xs font-semibold">YouTube Channel ID (auto-sync RSS)
+              <input class="${inputCls()} font-mono" id="yt-channel-id" value="${esc(state.media.youtubeChannelId)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">Username TikTok (tanpa @)
+              <input class="${inputCls()}" id="tiktok-username" value="${esc(state.media.tiktokUsername)}" />
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <h3 class="text-foreground text-sm font-semibold">Daftar Video YouTube (Fallback / Pilihan)</h3>
+            <button type="button" id="btn-add-yt" class="pixel-btn pixel-btn--blue px-4 py-2 text-xs">+ Tambah Video</button>
+          </div>
+          <div class="flex flex-col gap-3">${ytRows}</div>
+        </div>
+      `;
+
+      document.getElementById("yt-channel-id")?.addEventListener("input", (e) => {
+        state.media.youtubeChannelId = (e.target as HTMLInputElement).value.trim();
+      });
+      document.getElementById("tiktok-username")?.addEventListener("input", (e) => {
+        state.media.tiktokUsername = (e.target as HTMLInputElement).value.replace(/^@/, "").trim();
+      });
+      document.getElementById("btn-add-yt")?.addEventListener("click", () => {
+        state.media.youtubeVideos.push({ id: "", title: "Judul Video Baru" });
+        render();
+      });
+      container.querySelectorAll<HTMLInputElement>("[data-yt]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.dataset.yt);
+          const field = el.dataset.field as "id" | "title";
+          state.media.youtubeVideos[idx][field] = el.value;
+        });
+      });
+      container.querySelectorAll<HTMLButtonElement>("[data-yt-del]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.media.youtubeVideos.splice(Number(el.dataset.ytDel), 1);
+          render();
+        });
+      });
+    }
+
+    function render() {
+      document.querySelectorAll<HTMLButtonElement>(".cms-tab").forEach((btn) => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        btn.className = isCurrent
+          ? "cms-tab rounded-full border border-transparent bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold transition-all"
+          : "cms-tab rounded-full border border-border bg-card text-muted-foreground hover:text-foreground px-4 py-2 text-sm font-semibold transition-all";
+      });
+
+      if (activeTab === "profile") renderProfileTab();
+      else if (activeTab === "projects") renderProjectsTab();
+      else if (activeTab === "experience") renderExperienceTab();
+      else if (activeTab === "hki") renderHkiTab();
+      else if (activeTab === "tech") renderTechTab();
+      else if (activeTab === "media") renderMediaTab();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>(".cms-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab ?? "profile";
+        render();
+      });
+    });
+
+    document.getElementById("btn-save-all")?.addEventListener("click", async () => {
+      showToast("Menyimpan ke Cloudflare KV...");
+      const res = await fetch("/api/admin/content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state),
+      });
+      const data = (await res.json()) as { ok: boolean; error?: string };
+      if (data.ok) {
+        showToast("Berhasil disimpan! Perubahan langsung live di website kamu.");
+      } else {
+        showToast(data.error ?? "Gagal menyimpan.", true);
+      }
+    });
+
+    document.getElementById("btn-reset")?.addEventListener("click", async () => {
+      if (!confirm("Kembalikan semua konten ke pengaturan awal bawaan repo?")) return;
+      const res = await fetch("/api/admin/content", { method: "DELETE" });
+      const data = (await res.json()) as { ok: boolean; content?: CmsContent };
+      if (data.ok && data.content) {
+        state = data.content;
+        render();
+        showToast("Data berhasil dikembalikan ke default.");
+      }
+    });
+
+    document.getElementById("btn-logout")?.addEventListener("click", async () => {
+      await fetch("/api/admin/logout", { method: "POST" });
+      window.location.reload();
+    });
+
+    render();
+  }
+</script>

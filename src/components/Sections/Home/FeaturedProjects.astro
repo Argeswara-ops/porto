@@ -1,16 +1,33 @@
 ---
-// src/components/Sections/Home/FeaturedProjects.astro — Figma "Featured Projects Section" (node 14:34).
-//
-// Data-only section: the shared heading + 1/2/3-col card grid live in <CardGrid>. The cards are now
-// read from the `projects` collection (the first three by `order`, drafts dropped) and mapped through
-// the shared `toProjectCard`, so the home grid, the /projects/ grid, and the detail routes all share
-// one source — no more hand-kept demo list with slugs that 404. Each card links to its real
-// /projects/<slug>/ detail page.
+// src/components/Sections/Home/FeaturedProjects.astro — Top 3 projects from live CMS data.
+import type { ContentCardProps } from "@components/Cards/ContentCard.astro";
 import CardGrid from "@components/Sections/Global/CardGrid.astro";
-import { toProjectCard } from "@js/projectCards";
-import { getSortedProjects } from "@js/projectData";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
+import { statusMeta } from "@js/projectCards";
 
-const featured = (await getSortedProjects()).slice(0, 3).map(toProjectCard);
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+
+const featured: ContentCardProps[] = [...cms.projects]
+  .sort((a, b) => a.order - b.order)
+  .slice(0, 3)
+  .map((project) => {
+    const { label, variant } = statusMeta(project.status);
+    return {
+      href: `/projects/${project.slug}/`,
+      image: project.thumbnailUrl,
+      imageAlt: project.thumbnailAlt,
+      badgeLabel: label,
+      badgeVariant: variant,
+      title: project.cardTitle || project.title,
+      description: project.description,
+      tags: project.tech,
+      cta: "View",
+    };
+  });
 ---
 
 <CardGrid headingId="featured-projects-heading" title="Featured Projects" items={featured} />

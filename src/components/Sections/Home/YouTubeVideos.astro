@@ -7,30 +7,21 @@ import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
 import { PixelIcon } from "@components/svg/pixel-icons";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import { Reveal } from "@components/ui/reveal";
-import { socialHref } from "@config/socialData.json";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
+interface Props {
+  cms?: CmsContent;
+}
 interface YouTubeVideo {
   id: string;
   title: string;
 }
 
-const CHANNEL_ID = "UCG85urbAIg5UiMEiVvYTB_g";
-const youtubeUrl = socialHref("youtube");
-
-const fallbackVideos: readonly YouTubeVideo[] = [
-  {
-    id: "gSPHzMi1u9Y",
-    title: "PESAWAT KEBAKARAN 55 KALI & BAYI JADI PILOT?! | Banana Airways Indonesia",
-  },
-  {
-    id: "umgHCNeQs0o",
-    title: "The end of journey - RV THERE YET",
-  },
-  {
-    id: "9YuJr8k8Joc",
-    title: "Review Level 1 Game Criminal case",
-  },
-];
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+const CHANNEL_ID = cms.media.youtubeChannelId;
+const youtubeUrl = cms.site.socials.youtube;
+const fallbackVideos: readonly YouTubeVideo[] = cms.media.youtubeVideos;
 
 function decodeXmlEntities(text: string): string {
   return text

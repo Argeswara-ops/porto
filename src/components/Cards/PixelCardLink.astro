@@ -4,11 +4,14 @@ import { PixelPanel } from "@components/ui/pixel-panel";
 
 export interface PixelCardLinkProps {
   href: string;
-  image: ImageMetadata;
+  image: ImageMetadata | string;
   imageAlt: string;
 }
 const { href, image, imageAlt } = Astro.props as PixelCardLinkProps;
 const isExternal = /^https?:\/\//.test(href);
+const imgSrc = typeof image === "string" ? image : image.src;
+const imgWidth = typeof image === "string" ? undefined : image.width;
+const imgHeight = typeof image === "string" ? undefined : image.height;
 ---
 
 <a
@@ -23,9 +26,9 @@ const isExternal = /^https?:\/\//.test(href);
   >
     <div class="bg-accent relative h-44 overflow-hidden sm:h-48">
       <img
-        src={image.src}
-        width={image.width}
-        height={image.height}
+        src={imgSrc}
+        width={imgWidth}
+        height={imgHeight}
         alt={imageAlt}
         loading="lazy"
         decoding="async"

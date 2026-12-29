@@ -1,24 +1,39 @@
 ---
-// Projects listing (/projects/). Thin route shell: owns BaseLayout + SEO and composes the Figma
-// "project-log-overview" frame (node 72:7) — the ProjectsHero panel + the shared CardGrid, fed from
-// the `projects` collection (sorted by `order`, drafts dropped). Same `.site-container` shell/rhythm
-// as index.astro & about.astro. This is the page the header nav's PROJECTS link points at.
+import type { ContentCardProps } from "@components/Cards/ContentCard.astro";
 import CardGrid from "@components/Sections/Global/CardGrid.astro";
 import ProjectsHero from "@components/Sections/Project/ProjectsHero.astro";
-import siteData from "@config/siteData.json";
-import { toProjectCard } from "@js/projectCards";
-import { getSortedProjects } from "@js/projectData";
+import { getCmsContent } from "@js/cms/store";
+import { statusMeta } from "@js/projectCards";
 import BaseLayout from "@layouts/BaseLayout.astro";
 
-const cards = (await getSortedProjects()).map(toProjectCard);
+export const prerender = false;
+
+const cms = await getCmsContent();
+const cards: ContentCardProps[] = [...cms.projects]
+  .sort((a, b) => a.order - b.order)
+  .map((project) => {
+    const { label, variant } = statusMeta(project.status);
+    return {
+      href: `/projects/${project.slug}/`,
+      image: project.thumbnailUrl,
+      imageAlt: project.thumbnailAlt,
+      badgeLabel: label,
+      badgeVariant: variant,
+      title: project.cardTitle || project.title,
+      description: project.description,
+      tags: project.tech,
+      cta: "View",
+    };
+  });
 ---
 
 <BaseLayout
-  title={`Project Log — ${siteData.name}`}
-  description="Daftar proyek nyata Argeswara Pradana Karamullah: Oryza Smart (oryza.id), Kataloque (kataloque.com), Aplikasi SISKA, Auto Prima Sukses, dan Portal Web INHAFI."
+  title={`Project Log — ${cms.site.name}`}
+  description={`Daftar proyek nyata ${cms.site.authorName}`}
+  cms={cms}
 >
   <div class="site-container flex flex-col gap-10 py-8 md:gap-12 md:py-12">
     <ProjectsHero />
-    <CardGrid headingId="all-systems-heading" title="All Systems" items={cards} />
+    <CardGrid headingId="all-systems-heading" title="All Projects" items={cards} />
   </div>
 </BaseLayout>

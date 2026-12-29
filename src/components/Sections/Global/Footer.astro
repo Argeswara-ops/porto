@@ -1,31 +1,37 @@
 ---
 // src/components/Sections/Global/Footer.astro — Cozy modern minimal footer.
 import { PixelIcon, type PixelIconName } from "@components/svg/pixel-icons";
-import siteData from "@config/siteData.json";
-import { socialLink } from "@config/socialData.json";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
+
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
 
 const year = new Date().getFullYear();
-const copyright = `© ${year} ${siteData.author.name}`;
+const copyright = `© ${year} ${cms.site.authorName}`;
 
 type SocialLink = { name: PixelIconName; label: string; href: string; external?: boolean };
 const socialLinks: readonly SocialLink[] = [
-  { ...socialLink("github"), external: true },
-  { ...socialLink("linkedin"), external: true },
-  { ...socialLink("youtube"), external: true },
-  { ...socialLink("tiktok"), external: true },
-  { ...socialLink("instagram"), external: true },
+  { name: "github", label: "GitHub", href: cms.site.socials.github, external: true },
+  { name: "linkedin", label: "LinkedIn", href: cms.site.socials.linkedin, external: true },
+  { name: "youtube", label: "YouTube", href: cms.site.socials.youtube, external: true },
+  { name: "tiktok", label: "TikTok", href: cms.site.socials.tiktok, external: true },
+  { name: "instagram", label: "Instagram", href: cms.site.socials.instagram, external: true },
   {
     name: "whatsapp",
-    label: `WhatsApp ${siteData.author.phone ?? "087851697466"}`,
-    href: siteData.author.whatsapp ?? "https://wa.me/6287851697466",
+    label: `WhatsApp ${cms.site.phone}`,
+    href: cms.site.whatsapp,
     external: true,
   },
-  { name: "email", label: "Email", href: `mailto:${siteData.author.email}` },
+  { name: "email", label: "Email", href: `mailto:${cms.site.email}` },
 ];
 
 const legalLinks = [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Admin", href: "/admin/" },
 ] as const;
 ---
 

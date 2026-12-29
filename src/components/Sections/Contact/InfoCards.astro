@@ -13,16 +13,21 @@
 import type { BadgeVariant } from "@components/ui/badge";
 import { Badge } from "@components/ui/badge";
 import { PixelPanel } from "@components/ui/pixel-panel";
-import siteData from "@config/siteData.json";
-import { socialHref } from "@config/socialData.json";
+import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
+import type { CmsContent } from "@js/cms/types";
 
-const email = siteData.author.email;
-const phone = siteData.author.phone ?? "087851697466";
-const whatsapp = siteData.author.whatsapp ?? "https://wa.me/6287851697466";
-const youtube = socialHref("youtube");
-const tiktok = socialHref("tiktok");
-const instagram = socialHref("instagram");
-const github = socialHref("github");
+interface Props {
+  cms?: CmsContent;
+}
+const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
+
+const email = cms.site.email;
+const phone = cms.site.phone;
+const whatsapp = cms.site.whatsapp;
+const youtube = cms.site.socials.youtube;
+const tiktok = cms.site.socials.tiktok;
+const instagram = cms.site.socials.instagram;
+const github = cms.site.socials.github;
 
 /** Strip scheme + trailing slash for the displayed value (the box still links to the full URL). */
 const display = (url: string): string => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
