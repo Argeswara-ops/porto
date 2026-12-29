@@ -7,7 +7,7 @@ import type { CmsProject } from "@js/cms/types";
 import { statusMeta } from "@js/projectCards";
 
 interface Props {
-  project: Omit<CmsProject, "slug" | "order" | "thumbnailUrl" | "thumbnailAlt" | "tech" | "overview">;
+  project: Omit<CmsProject, "slug" | "order" | "tech" | "overview">;
 }
 const { project } = Astro.props as Props;
 const {
@@ -15,6 +15,8 @@ const {
   tagline,
   status,
   moduleId,
+  thumbnailUrl,
+  thumbnailAlt,
   specs,
   features,
   archCaption,
@@ -91,6 +93,22 @@ const { label: statusLabel, variant: statusVariant } = statusMeta(status);
       }
     </div>
   </PixelPanel>
+
+  {
+    thumbnailUrl && (
+      <PixelPanel elevated class="overflow-hidden p-0">
+        <div class="bg-accent relative aspect-[16/9] max-h-[500px] w-full overflow-hidden">
+          <img
+            src={thumbnailUrl}
+            alt={thumbnailAlt || title}
+            loading="eager"
+            decoding="async"
+            class="size-full object-cover"
+          />
+        </div>
+      </PixelPanel>
+    )
+  }
 
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="flex flex-col gap-6 lg:col-span-2">
