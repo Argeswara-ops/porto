@@ -1,17 +1,6 @@
 ---
-// src/components/Sections/Contact/InfoCards.astro — Figma "InfoCardsContainer" (node 9:53).
-//
-// Three pixel info cards beside the form: a retro tag, a title, a one-line blurb, and a linked
-// value box. Reuses the shared pixel surface + badge; the value box is a real <a> that goes green on
-// hover (the house active/hover colour). Tokens only.
-//
-// WIRING (real, not transcribed): the E-MAIL value is `siteData.author.email` (→ mailto); GITHUB and
-// DISCORD resolve through `@config/socialData`, which owns the `sameAs` derivation every section
-// shares and falls back to the platform root when `sameAs` is empty. The mock's placeholder brand
-// values (HELLO@PIXELQUESTS.COM, GITHUB.COM/PIXELQUESTS) are NOT transcribed. Fill `sameAs` +
-// `author.email` in siteData to point these at real profiles.
-import type { BadgeVariant } from "@components/ui/badge";
-import { Badge } from "@components/ui/badge";
+// src/components/Sections/Contact/InfoCards.astro — Clean icon-led contact cards.
+import { PixelIcon, type PixelIconName } from "@components/svg/pixel-icons";
 import { PixelPanel } from "@components/ui/pixel-panel";
 import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
 import type { CmsContent } from "@js/cms/types";
@@ -21,20 +10,10 @@ interface Props {
 }
 const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
 
-const email = cms.site.email;
-const phone = cms.site.phone;
-const whatsapp = cms.site.whatsapp;
-const youtube = cms.site.socials.youtube;
-const tiktok = cms.site.socials.tiktok;
-const instagram = cms.site.socials.instagram;
-const github = cms.site.socials.github;
-
-/** Strip scheme + trailing slash for the displayed value (the box still links to the full URL). */
 const display = (url: string): string => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 const cards: readonly {
-  tag: string;
-  tone: BadgeVariant;
+  icon: PixelIconName;
   title: string;
   blurb: string;
   value: string;
@@ -42,79 +21,83 @@ const cards: readonly {
   external?: boolean;
 }[] = [
   {
-    tag: "WhatsApp / Phone",
-    tone: "success",
-    title: "Chat Langsung",
-    blurb: "Hubungi langsung via WhatsApp atau telepon untuk respon cepat",
-    value: phone,
-    href: whatsapp,
+    icon: "whatsapp",
+    title: "WhatsApp",
+    blurb: "Chat langsung atau telepon untuk respon cepat",
+    value: cms.site.phone,
+    href: cms.site.whatsapp,
     external: true,
   },
   {
-    tag: "E-Mail",
-    tone: "info",
+    icon: "email",
     title: "Email",
-    blurb: "Kirim pesan langsung untuk kolaborasi proyek atau bisnis",
-    value: email,
-    href: `mailto:${email}`,
+    blurb: "Untuk kolaborasi proyek, magang, atau bisnis",
+    value: cms.site.email,
+    href: `mailto:${cms.site.email}`,
   },
   {
-    tag: "YouTube",
-    tone: "secondary",
-    title: "ARGES YT",
-    blurb: "Konten gaming seru & hiburan di channel YouTube saya",
-    value: display(youtube),
-    href: youtube,
+    icon: "youtube",
+    title: "YouTube · ARGES YT",
+    blurb: "Konten gaming seru & hiburan di channel saya",
+    value: display(cms.site.socials.youtube),
+    href: cms.site.socials.youtube,
     external: true,
   },
   {
-    tag: "TikTok",
-    tone: "success",
-    title: "TikTok Creator",
-    blurb: "Klip singkat & momen seru di TikTok",
-    value: display(tiktok),
-    href: tiktok,
+    icon: "tiktok",
+    title: "TikTok",
+    blurb: "Klip singkat & momen seru harian",
+    value: display(cms.site.socials.tiktok),
+    href: cms.site.socials.tiktok,
     external: true,
   },
   {
-    tag: "Instagram",
-    tone: "warning",
+    icon: "instagram",
     title: "Instagram",
-    blurb: "Update harian, karya, dan aktivitas terbaru",
-    value: display(instagram),
-    href: instagram,
+    blurb: "Update karya dan aktivitas terbaru",
+    value: display(cms.site.socials.instagram),
+    href: cms.site.socials.instagram,
     external: true,
   },
   {
-    tag: "Codebase",
-    tone: "primary",
-    title: "GitHub Hub",
-    blurb: "Lihat repositori & kode proyek saya di GitHub",
-    value: display(github),
-    href: github,
+    icon: "github",
+    title: "GitHub",
+    blurb: "Repositori & source code proyek saya",
+    value: display(cms.site.socials.github),
+    href: cms.site.socials.github,
     external: true,
   },
 ];
 ---
 
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-3.5">
   {
     cards.map((card) => (
-      <PixelPanel class="flex flex-col items-start gap-4 p-6">
-        <Badge pixel variant={card.tone}>
-          {card.tag}
-        </Badge>
-        <h2 class="h3 text-foreground">{card.title}</h2>
-        <p class="text-muted-foreground text-xs">{card.blurb}</p>
-        <a
-          href={card.href}
-          target={card.external ? "_blank" : undefined}
-          rel={card.external ? "noopener noreferrer" : undefined}
-          class="bg-muted/70 border-border/80 text-foreground hover:border-primary/50 hover:text-primary primary-focus block w-full truncate rounded-xl border px-4 py-3 font-mono text-xs transition-colors sm:text-sm"
-        >
-          {card.value}
-        </a>
-      </PixelPanel>
+      <a
+        href={card.href}
+        target={card.external ? "_blank" : undefined}
+        rel={card.external ? "noopener noreferrer" : undefined}
+        class="primary-focus group block rounded-2xl transition-transform duration-200 hover:-translate-y-0.5"
+      >
+        <PixelPanel class="group-hover:border-primary/45 flex items-center gap-4 p-4 transition-colors sm:p-5">
+          <span class="bg-primary/12 border-primary/25 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-xl border transition-colors">
+            <PixelIcon name={card.icon} class="size-5" />
+          </span>
+
+          <div class="min-w-0 flex-1">
+            <h2 class="text-foreground group-hover:text-primary text-sm font-semibold transition-colors">
+              {card.title}
+            </h2>
+            <p class="text-muted-foreground truncate text-xs">{card.blurb}</p>
+            <p class="text-foreground/85 mt-0.5 truncate font-mono text-xs">{card.value}</p>
+          </div>
+
+          <PixelIcon
+            name="arrow-right"
+            class="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+          />
+        </PixelPanel>
+      </a>
     ))
   }
 </div>

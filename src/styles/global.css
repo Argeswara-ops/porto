@@ -106,6 +106,17 @@
   button {
     @apply cursor-pointer;
   }
+
+  /* Hide Google Translate top banner & tooltips so our custom LanguageSwitcher stays sleek */
+  .goog-te-banner-frame,
+  .skiptranslate > iframe,
+  #goog-gt-tt,
+  .goog-te-balloon-frame {
+    display: none !important;
+  }
+  body {
+    top: 0 !important;
+  }
 }
 
 @layer components {

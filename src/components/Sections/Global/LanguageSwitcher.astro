@@ -1,0 +1,210 @@
+---
+// src/components/Sections/Global/LanguageSwitcher.astro — Multi-language selector in navbar.
+// Default language is Indonesian (id). Supports English, Japanese, German, Malay, Russian,
+// Korean, and Arabic via a sleek hidden Google Translate engine with zero top banner clutter.
+import { PixelIcon } from "@components/svg/pixel-icons";
+
+const languages = [
+  { code: "id", short: "ID", label: "Indonesia", flag: "🇮🇩" },
+  { code: "en", short: "EN", label: "English", flag: "🇬🇧" },
+  { code: "ja", short: "JA", label: "日本語", flag: "🇯🇵" },
+  { code: "de", short: "DE", label: "Deutsch", flag: "🇩🇪" },
+  { code: "ms", short: "MS", label: "Melayu", flag: "🇲🇾" },
+  { code: "ru", short: "RU", label: "Русский", flag: "🇷🇺" },
+  { code: "ko", short: "KO", label: "한국어", flag: "🇰🇷" },
+  { code: "ar", short: "AR", label: "العربية", flag: "🇸🇦" },
+] as const;
+---
+
+<div class="notranslate relative" data-lang-switcher translate="no">
+  <button
+    type="button"
+    data-lang-trigger
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-label="Ubah bahasa website"
+    class="pixel-btn h-9 gap-1.5 px-3 text-xs font-semibold"
+  >
+    <PixelIcon name="globe" class="text-primary size-4" />
+    <span data-lang-current>ID</span>
+  </button>
+
+  <ul
+    data-lang-menu
+    role="listbox"
+    aria-label="Pilih bahasa"
+    class="bg-card/95 border-border shadow-pixel-lg absolute right-0 mt-2 hidden w-44 flex-col gap-0.5 rounded-2xl border p-1.5 backdrop-blur-xl"
+  >
+    {
+      languages.map((lang) => (
+        <li>
+          <button
+            type="button"
+            role="option"
+            data-lang-option={lang.code}
+            data-lang-short={lang.short}
+            class="text-foreground hover:bg-accent hover:text-primary flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors"
+          >
+            <span class="flex items-center gap-2">
+              <span aria-hidden="true">{lang.flag}</span>
+              <span>{lang.label}</span>
+            </span>
+            <span class="text-muted-foreground font-mono text-[10px]">{lang.short}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <!-- Hidden Google Translate mount point (UI replaced by our custom cozy dropdown above) -->
+  <div id="google_translate_element" class="hidden" aria-hidden="true"></div>
+</div>
+
+<script>
+  const LANG_KEY = "porto_lang";
+  const VALID_LANGS = new Set(["id", "en", "ja", "de", "ms", "ru", "ko", "ar"]);
+  const SHORT_MAP: Record<string, string> = {
+    id: "ID",
+    en: "EN",
+    ja: "JA",
+    de: "DE",
+    ms: "MS",
+    ru: "RU",
+    ko: "KO",
+    ar: "AR",
+  };
+
+  function setGoogTransCookie(lang: string) {
+    const val = lang === "id" ? "" : `/id/${lang}`;
+    const maxAge = lang === "id" ? 0 : 60 * 60 * 24 * 30;
+    document.cookie = `googtrans=${val}; path=/; max-age=${maxAge}; SameSite=Lax`;
+    const host = window.location.hostname;
+    if (host.includes(".")) {
+      const rootDomain = host.replace(/^www\./, "");
+      document.cookie = `googtrans=${val}; path=/; domain=.${rootDomain}; max-age=${maxAge}; SameSite=Lax`;
+    }
+  }
+
+  function getSavedLang(): string {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved && VALID_LANGS.has(saved)) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    const m = document.cookie.match(/(?:^|;\s*)googtrans=\/id\/([a-z]{2})/);
+    if (m && VALID_LANGS.has(m[1])) return m[1];
+    return "id";
+  }
+
+  function ensureGoogleTranslateLoaded() {
+    const w = window as unknown as Record<string, unknown>;
+    if (!w.googleTranslateElementInit) {
+      w.googleTranslateElementInit = () => {
+        const gt = (w.google as { translate?: { TranslateElement?: new (a: unknown, b: string) => unknown } })
+          ?.translate?.TranslateElement;
+        if (!gt) return;
+        new gt(
+          {
+            pageLanguage: "id",
+            includedLanguages: "id,en,ja,de,ms,ru,ko,ar",
+            autoDisplay: false,
+          },
+          "google_translate_element",
+        );
+      };
+    }
+    if (!document.querySelector('script[src*="translate_a/element.js"]')) {
+      const s = document.createElement("script");
+      s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      s.async = true;
+      document.body.appendChild(s);
+    }
+  }
+
+  function applyLanguage(lang: string, reloadIfNeeded: boolean) {
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // ignore
+    }
+    setGoogTransCookie(lang);
+
+    // Sync badge text
+    document.querySelectorAll<HTMLElement>("[data-lang-current]").forEach((el) => {
+      el.textContent = SHORT_MAP[lang] ?? "ID";
+    });
+
+    if (lang === "id") {
+      if (reloadIfNeeded) window.location.reload();
+      return;
+    }
+
+    ensureGoogleTranslateLoaded();
+
+    // Try triggering Google Translate combo immediately if loaded; otherwise reload so cookie applies cleanly.
+    const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
+    if (combo) {
+      combo.value = lang;
+      combo.dispatchEvent(new Event("change"));
+    } else if (reloadIfNeeded) {
+      window.location.reload();
+    }
+  }
+
+  function initLangSwitcher() {
+    const current = getSavedLang();
+    document.querySelectorAll<HTMLElement>("[data-lang-current]").forEach((el) => {
+      el.textContent = SHORT_MAP[current] ?? "ID";
+    });
+    if (current !== "id") {
+      setGoogTransCookie(current);
+      ensureGoogleTranslateLoaded();
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-lang-switcher]").forEach((root) => {
+      if (root.dataset.bound === "true") return;
+      root.dataset.bound = "true";
+
+      const trigger = root.querySelector<HTMLButtonElement>("[data-lang-trigger]");
+      const menu = root.querySelector<HTMLElement>("[data-lang-menu]");
+      if (!trigger || !menu) return;
+
+      const close = () => {
+        menu.classList.add("hidden");
+        menu.classList.remove("flex");
+        trigger.setAttribute("aria-expanded", "false");
+      };
+
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = menu.classList.contains("hidden");
+        if (open) {
+          menu.classList.remove("hidden");
+          menu.classList.add("flex");
+          trigger.setAttribute("aria-expanded", "true");
+        } else {
+          close();
+        }
+      });
+
+      root.querySelectorAll<HTMLButtonElement>("[data-lang-option]").forEach((opt) => {
+        opt.addEventListener("click", () => {
+          const code = opt.dataset.langOption ?? "id";
+          close();
+          applyLanguage(code, true);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!root.contains(e.target as Node)) close();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+    });
+  }
+
+  initLangSwitcher();
+  document.addEventListener("astro:after-swap", initLangSwitcher);
+</script>

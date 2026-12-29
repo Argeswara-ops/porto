@@ -1,15 +1,7 @@
 ---
-// src/components/Sections/Home/Contact.astro — Figma "Contact Section" (node 14:137).
-//
-// Section heading + a centred prompt, two pixel CTAs (EMAIL ME blue / LET'S TALK pink), and a row of
-// social chips (PixelChip links). Below-the-fold → <Reveal>. Buttons stack on phones. Tokens only.
-//
-// WIRING (real, not transcribed): the prompt comes from portfolioData.contact; EMAIL ME → mailto
-// author email; the three social chips resolve through `@config/socialData`, which owns each
-// platform's label, glyph and sameAs derivation.
-// LET'S TALK → /contact/.
+// src/components/Sections/Home/Contact.astro — Clean Contact section with unified icon chips.
 import SectionHeading from "@components/Sections/Global/SectionHeading.astro";
-import type { PixelIconName } from "@components/svg/pixel-icons";
+import { PixelIcon, type PixelIconName } from "@components/svg/pixel-icons";
 import { Reveal } from "@components/ui/reveal";
 import { DEFAULT_CMS_CONTENT } from "@js/cms/defaults";
 import type { CmsContent } from "@js/cms/types";
@@ -21,12 +13,19 @@ interface Props {
 }
 const { cms = DEFAULT_CMS_CONTENT } = Astro.props as Props;
 
-const socials: readonly { name: PixelIconName; label: string; href: string }[] = [
-  { name: "youtube", label: "YouTube", href: cms.site.socials.youtube },
-  { name: "tiktok", label: "TikTok", href: cms.site.socials.tiktok },
-  { name: "instagram", label: "Instagram", href: cms.site.socials.instagram },
-  { name: "github", label: "GitHub", href: cms.site.socials.github },
-  { name: "linkedin", label: "LinkedIn", href: cms.site.socials.linkedin },
+const contactLinks: readonly {
+  name: PixelIconName;
+  label: string;
+  href: string;
+  external?: boolean;
+}[] = [
+  { name: "whatsapp", label: "WhatsApp", href: cms.site.whatsapp, external: true },
+  { name: "email", label: "Email", href: `mailto:${cms.site.email}` },
+  { name: "youtube", label: "YouTube", href: cms.site.socials.youtube, external: true },
+  { name: "tiktok", label: "TikTok", href: cms.site.socials.tiktok, external: true },
+  { name: "instagram", label: "Instagram", href: cms.site.socials.instagram, external: true },
+  { name: "github", label: "GitHub", href: cms.site.socials.github, external: true },
+  { name: "linkedin", label: "LinkedIn", href: cms.site.socials.linkedin, external: true },
 ];
 ---
 
@@ -34,36 +33,28 @@ const socials: readonly { name: PixelIconName; label: string; href: string }[] =
   <SectionHeading id="contact-heading" title="Contact" />
 
   <div class="flex flex-col items-center gap-6 text-center">
-    <p class="text-muted-foreground max-w-2xl text-base">{cms.home.contactPrompt}</p>
+    <p class="text-muted-foreground max-w-2xl text-base leading-relaxed">
+      {cms.home.contactPrompt}
+    </p>
 
-    <div class="flex flex-wrap justify-center gap-3.5">
-      <a
-        href={cms.site.whatsapp}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="pixel-btn pixel-btn--green px-6 py-3.5"
-      >
-        WhatsApp · {cms.site.phone}
-      </a>
-      <a
-        href={`mailto:${cms.site.email}`}
-        class="pixel-btn pixel-btn--blue px-6 py-3.5"
-      >
-        Email Me
-      </a>
-      <a href="/contact/" class="pixel-btn px-6 py-3.5"> Let's Talk </a>
-    </div>
+    <a href="/contact/" class="pixel-btn pixel-btn--blue group px-7 py-3.5">
+      Kirim Pesan
+      <PixelIcon
+        name="arrow-right"
+        class="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+      />
+    </a>
 
-    <ul class="flex flex-wrap justify-center gap-4">
+    <ul class="flex flex-wrap justify-center gap-3">
       {
-        socials.map((social) => (
+        contactLinks.map((item) => (
           <li>
             <PixelChip
-              icon={social.name}
-              label={social.label}
-              href={social.href}
-              ariaLabel={`${social.label} profile`}
-              external
+              icon={item.name}
+              label={item.label}
+              href={item.href}
+              ariaLabel={`${item.label} ${cms.site.name}`}
+              external={item.external}
             />
           </li>
         ))
